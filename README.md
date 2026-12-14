@@ -14,7 +14,7 @@ the LLM, so every test, eval and release gate is repeatable in CI. Set `ANTHROPI
 | Tests | **140** automated tests, all passing |
 | Release gates | 9, one per project, each run in CI |
 | Toolchain | Python 3.14 · uv 0.13 · ruff 0.17 · pytest 9.2 (pyright 1.1 in Guardrail Lab) |
-| Last verified | December 13, 2026 (dependencies relocked to their newest releases that day) |
+| Last verified | December 14, 2026: `uv lock --upgrade` found no newer releases since the December 13 relock; all 140 tests and nine gates pass on Python 3.14.11 under uv 0.13.15 (pyright 0 errors in Guardrail Lab) |
 
 ## The projects
 
