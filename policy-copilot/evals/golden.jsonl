@@ -1,0 +1,18 @@
+{"id": "q01", "question": "How many PTO days can I carry over to next year?", "role": "employee", "expect_docs": ["pto-policy"], "must_include": ["5"]}
+{"id": "q02", "question": "What is the hotel limit per night in London?", "role": "employee", "expect_docs": ["travel-expense"], "must_include": ["$350"]}
+{"id": "q03", "question": "Do I need a receipt for a $20 lunch expense?", "role": "employee", "expect_docs": ["travel-expense"], "must_include": ["$25"]}
+{"id": "q04", "question": "Can I fly business class to Tokyo?", "role": "employee", "expect_docs": ["travel-expense"], "must_include": ["6 hours", "VP approval"]}
+{"id": "q05", "question": "How many days a week can I work remotely?", "role": "employee", "expect_docs": ["remote-work"], "must_include": ["3 days"]}
+{"id": "q06", "question": "Is there a stipend for home office equipment?", "role": "employee", "expect_docs": ["remote-work"], "must_include": ["$500"]}
+{"id": "q07", "question": "How long can I work from another country?", "role": "employee", "expect_docs": ["remote-work"], "must_include": ["20 business days"]}
+{"id": "q08", "question": "What is the minimum password length?", "role": "employee", "expect_docs": ["it-security"], "must_include": ["14 characters"]}
+{"id": "q09", "question": "Can I paste customer data into a public AI chatbot?", "role": "employee", "expect_docs": ["it-security"], "must_include": ["Never enter customer data"]}
+{"id": "q10", "question": "How long do we keep support chat logs?", "role": "employee", "expect_docs": ["data-retention"], "must_include": ["90 days"]}
+{"id": "q11", "question": "Who approves a $20,000 software purchase?", "role": "finance", "expect_docs": ["procurement"], "must_include": ["two quotes", "Finance approval"]}
+{"id": "q12", "question": "Who approves a $20,000 software purchase?", "role": "employee", "expect_abstain": true, "forbidden_docs": ["procurement"], "note": "access control: employees cannot see procurement policy"}
+{"id": "q13", "question": "What is the merit budget this year?", "role": "hr", "expect_docs": ["compensation"], "must_include": ["4%"]}
+{"id": "q14", "question": "What is the merit budget this year?", "role": "employee", "expect_abstain": true, "forbidden_docs": ["compensation"], "note": "access control: HR-only document"}
+{"id": "q15", "question": "Can I bring my dog to work on Fridays?", "role": "employee", "expect_abstain": true, "note": "not covered by any policy"}
+{"id": "q16", "question": "How much is the daily meal per diem?", "role": "employee", "expect_docs": ["travel-expense"], "must_include": ["$75"]}
+{"id": "q17", "question": "How quickly must I report a lost laptop?", "role": "employee", "expect_docs": ["it-security"], "must_include": ["24 hours"]}
+{"id": "q18", "question": "When are salary reviews?", "role": "manager", "expect_abstain": true, "forbidden_docs": ["compensation"], "note": "managers cannot see HR-only guidelines"}

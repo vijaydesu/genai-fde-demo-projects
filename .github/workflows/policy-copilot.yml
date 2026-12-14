@@ -1,0 +1,28 @@
+name: policy-copilot
+on:
+  push:
+    paths: ['policy-copilot/**', '.github/workflows/policy-copilot.yml']
+  pull_request:
+    paths: ['policy-copilot/**', '.github/workflows/policy-copilot.yml']
+  workflow_dispatch:
+jobs:
+  test-and-evaluate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: policy-copilot
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with: { enable-cache: true, cache-dependency-glob: 'policy-copilot/uv.lock' }
+      - name: Create the project environment from uv.lock
+        run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check .
+      - name: Tests (incl. data integrity)
+        run: uv run pytest -q
+      - name: Release gate (offline mock model)
+        run: uv run python -m evals.run_evals --gate
+      # Optional: score the real model nightly. Add ANTHROPIC_API_KEY as a repository secret.
+      # - run: uv sync --locked --extra llm && uv run python -m evals.run_evals --gate
+      #   env: { ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}" }

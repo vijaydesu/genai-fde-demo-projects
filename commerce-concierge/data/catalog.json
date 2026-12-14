@@ -1,0 +1,16 @@
+{
+  "products": [
+    {"sku": "SH-RUN-01", "name": "Stride Trail Running Shoe", "category": "shoes", "brand": "Stride", "color": "blue", "price": 89.0, "sizes": {"9": 4, "10": 0, "11": 2}, "final_sale": false, "tags": ["running", "trail", "waterproof"]},
+    {"sku": "SH-RUN-02", "name": "Nimbus Road Running Shoe", "category": "shoes", "brand": "Nimbus", "color": "black", "price": 129.0, "sizes": {"9": 3, "10": 5, "11": 1}, "final_sale": false, "tags": ["running", "road", "cushioned"]},
+    {"sku": "SH-RUN-03", "name": "Stride Road Lite", "category": "shoes", "brand": "Stride", "color": "white", "price": 74.0, "sizes": {"9": 0, "10": 6, "11": 3}, "final_sale": false, "tags": ["running", "road", "lightweight"]},
+    {"sku": "SH-WLK-01", "name": "Cityline Walking Sneaker", "category": "shoes", "brand": "Cityline", "color": "grey", "price": 65.0, "sizes": {"9": 2, "10": 2, "11": 0}, "final_sale": false, "tags": ["walking", "casual"]},
+    {"sku": "SH-HIK-01", "name": "Summit Hiking Boot", "category": "shoes", "brand": "Summit", "color": "brown", "price": 159.0, "sizes": {"9": 1, "10": 1, "11": 1}, "final_sale": false, "tags": ["hiking", "boot", "waterproof"]},
+    {"sku": "JK-RAIN-01", "name": "Drift Packable Rain Jacket", "category": "jackets", "brand": "Drift", "color": "yellow", "price": 79.0, "sizes": {"S": 2, "M": 0, "L": 4}, "final_sale": false, "tags": ["rain", "waterproof", "packable"]},
+    {"sku": "JK-DOWN-01", "name": "Summit Down Jacket", "category": "jackets", "brand": "Summit", "color": "black", "price": 199.0, "sizes": {"S": 1, "M": 3, "L": 2}, "final_sale": false, "tags": ["winter", "warm", "down"]},
+    {"sku": "JK-WIND-01", "name": "Stride Running Windbreaker", "category": "jackets", "brand": "Stride", "color": "blue", "price": 69.0, "sizes": {"S": 3, "M": 5, "L": 0}, "final_sale": true, "tags": ["running", "wind", "lightweight"]},
+    {"sku": "TS-RUN-01", "name": "Stride Dry-Fit Running Tee", "category": "tshirts", "brand": "Stride", "color": "blue", "price": 29.0, "sizes": {"S": 8, "M": 8, "L": 8}, "final_sale": false, "tags": ["running", "breathable"]},
+    {"sku": "TS-COT-01", "name": "Cityline Organic Cotton Tee", "category": "tshirts", "brand": "Cityline", "color": "white", "price": 24.0, "sizes": {"S": 5, "M": 0, "L": 5}, "final_sale": false, "tags": ["casual", "organic", "cotton"]},
+    {"sku": "BG-DAY-01", "name": "Summit 20L Daypack", "category": "bags", "brand": "Summit", "color": "green", "price": 59.0, "sizes": {"OS": 7}, "final_sale": false, "tags": ["hiking", "backpack"]},
+    {"sku": "BG-RUN-01", "name": "Stride Running Vest Pack", "category": "bags", "brand": "Stride", "color": "black", "price": 85.0, "sizes": {"OS": 0}, "final_sale": false, "tags": ["running", "trail", "hydration"]}
+  ]
+}

@@ -1,0 +1,10 @@
+# Agents the gateway knows. A token can only grant tools listed here; budgets are per agent run.
+researcher:
+  tools: [model, http_get, read_file]
+  budget_usd: 0.05
+mailer:
+  tools: [model, read_file, send_email]
+  budget_usd: 0.03
+coder:
+  tools: [model, read_file, write_file, run_tests]
+  budget_usd: 0.05

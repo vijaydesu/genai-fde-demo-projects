@@ -1,0 +1,15 @@
+# The harness: rules the agent runs inside. Changing behaviour = editing this file, not the prompt.
+allowed_tools:            # anything not listed is refused by the tool gateway (least privilege)
+  - get_invoice
+  - get_purchase_order
+  - get_goods_receipt
+  - get_contract_price
+  - find_duplicates
+  - post_invoice
+  - create_ticket
+autonomy:
+  auto_post_limit: 5000   # Level 4 (act autonomously) only for clean matches at or below this amount
+budgets:
+  max_tool_calls: 15      # stop rule: hard cap per invoice run
+  max_attempts: 3         # loop: investigate -> verify retries before escalating
+audit_log: .erp_state/audit.jsonl

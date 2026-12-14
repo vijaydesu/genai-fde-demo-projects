@@ -1,0 +1,27 @@
+name: insight-agent
+on:
+  push:
+    paths: ['insight-agent/**', '.github/workflows/insight-agent.yml']
+  pull_request:
+    paths: ['insight-agent/**', '.github/workflows/insight-agent.yml']
+  workflow_dispatch:
+jobs:
+  test-and-evaluate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: insight-agent
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with: { enable-cache: true, cache-dependency-glob: 'insight-agent/uv.lock' }
+      - name: Create the project environment from uv.lock
+        run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check .
+      - name: Tests (incl. data integrity)
+        run: uv run pytest -q
+      - name: Naive vs agentic RAG gate
+        run: uv run python -m evals.run_evals --gate
+      - name: End to end over a real MCP stdio connection
+        run: uv run python -m insight_agent.run --demo

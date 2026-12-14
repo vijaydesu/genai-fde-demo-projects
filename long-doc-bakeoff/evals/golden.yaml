@@ -1,0 +1,30 @@
+# 20 questions about data/report.md. Each one is answered by all four systems with the same reader.
+# kind: lookup = one table cell; units = the unit is stated only in a caption or label; prose = a sentence;
+#       far = the row sits below a page break or far from its caption; abstain = not in the report.
+# source = where the answer lives; tests/test_data.py re-derives value and page from the report.
+thresholds:
+  navigator_accuracy: 0.95
+  navigator_page_accuracy: 0.95
+  navigator_not_worse_than_bm25: true
+  max_tool_calls: 8
+questions:
+  - {id: q01, kind: far,    q: "What was the Power segment's operating profit in FY2024?", must_include: ["$651 million"], page: 4, source: {table: "Table 3.2", row: "Operating profit", col: "FY2024"}}
+  - {id: q02, kind: units,  q: "How many customers did the Gas segment serve in FY2025?", must_include: ["390 thousand"], page: 5, source: {table: "Table 3.3", row: "Customers (thousands)", col: "FY2025"}}
+  - {id: q03, kind: lookup, q: "What was Telecom segment revenue in FY2023?", must_include: ["$288 million"], page: 6, source: {table: "Table 3.4", row: "Revenue", col: "FY2023"}}
+  - {id: q04, kind: lookup, q: "What was the Water segment's capital expenditure in FY2025?", must_include: ["$243 million"], page: 2, source: {table: "Table 3.1", row: "Capital expenditure", col: "FY2025"}}
+  - {id: q05, kind: far,    q: "What was customer satisfaction in the Power segment in FY2023?", must_include: ["74%"], page: 4, source: {table: "Table 3.2", row: "Customer satisfaction (%)", col: "FY2023"}}
+  - {id: q06, kind: lookup, q: "What was the Gas segment's operating margin in FY2024?", must_include: ["28.9%"], page: 5, source: {table: "Table 3.3", row: "Operating margin (%)", col: "FY2024"}}
+  - {id: q07, kind: far,    q: "How many employees did the Telecom segment have in FY2024?", must_include: ["1,084"], page: 7, source: {table: "Table 3.4", row: "Employees (headcount)", col: "FY2024"}}
+  - {id: q08, kind: lookup, q: "How many unplanned outages did the Water segment have in FY2025?", must_include: ["119"], page: 2, source: {table: "Table 3.1", row: "Unplanned outages (count)", col: "FY2025"}}
+  - {id: q09, kind: units,  q: "How much was spent on the Riverside treatment plant upgrade in FY2025?", must_include: ["$12,480 thousand"], page: 8, source: {table: "Table 4.1", row: "Riverside treatment plant upgrade", col: "FY2025"}}
+  - {id: q10, kind: units,  q: "How much did the smart meter rollout cost in FY2024?", must_include: ["$18,650 thousand"], page: 8, source: {table: "Table 4.1", row: "Smart meter rollout, phase 2", col: "FY2024"}}
+  - {id: q11, kind: units,  q: "What is the coupon on the 2031 green bond?", must_include: ["4.15%"], page: 9, source: {table: "Table 7.12", row: "2031 green bond", col: "Coupon (%)"}}
+  - {id: q12, kind: units,  q: "What is the amount outstanding on the 2034 senior notes?", must_include: ["$1,100,000 thousand"], page: 9, source: {table: "Table 7.12", row: "2034 senior notes", col: "Amount"}}
+  - {id: q13, kind: units,  q: "What were Scope 1 emissions in FY2023?", must_include: ["412,300 tonnes CO2e"], page: 10, source: {table: "Table 8.1", row: "Scope 1 emissions (tonnes CO2e)", col: "FY2023"}}
+  - {id: q14, kind: lookup, q: "What share of water was lost to leaks in FY2025?", must_include: ["11.4%"], page: 10, source: {table: "Table 8.1", row: "Water lost to leaks (%)", col: "FY2025"}}
+  - {id: q15, kind: lookup, q: "What was group revenue in FY2024?", must_include: ["$4,704 million"], page: 1, source: {table: "Table 2.1", row: "Group revenue", col: "FY2024"}}
+  - {id: q16, kind: lookup, q: "What were finance costs in FY2025?", must_include: ["$231 million"], page: 9, source: {table: "Table 6.1", row: "Finance costs", col: "FY2025"}}
+  - {id: q17, kind: far,    q: "What was the Power segment's regulated asset base in FY2025?", must_include: ["$7,161 million"], page: 4, source: {table: "Table 3.2", row: "Regulated asset base", col: "FY2025"}}
+  - {id: q18, kind: prose,  q: "How many people did Harborview employ at year end?", must_include: ["3,412"], page: 1, source: {line_contains: "3,412 people", value: "3,412"}}
+  - {id: q19, kind: prose,  q: "What final dividend per share did the board propose?", must_include: ["38 cents"], page: 1, source: {line_contains: "final dividend of 38 cents", value: "38 cents"}}
+  - {id: q20, kind: abstain, q: "What was Telecom segment revenue in FY2021?", abstain: true}

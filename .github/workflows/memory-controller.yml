@@ -1,0 +1,25 @@
+name: memory-controller
+on:
+  push:
+    paths: ['memory-controller/**', '.github/workflows/memory-controller.yml']
+  pull_request:
+    paths: ['memory-controller/**', '.github/workflows/memory-controller.yml']
+  workflow_dispatch:
+jobs:
+  test-and-evaluate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: memory-controller
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with: { enable-cache: true, cache-dependency-glob: 'memory-controller/uv.lock' }
+      - name: Create the project environment from uv.lock
+        run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check .
+      - name: Tests (incl. data integrity)
+        run: uv run pytest -q
+      - name: Policy comparison and release gate (offline agent)
+        run: uv run python -m evals.run_evals --gate --json reports/memory.json

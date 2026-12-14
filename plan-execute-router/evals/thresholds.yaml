@@ -1,0 +1,7 @@
+# Release gate for the router, compared with the two single-model baselines on the same 12 tasks.
+max_tasks_behind_strong: 1          # router may solve at most one task fewer than strong-only
+cost_per_solved_ratio_max: 0.80     # router cost per solved task <= 80% of strong-only
+seconds_ratio_max: 0.90             # router seconds per task <= 90% of strong-only
+cheap_token_share_min: 0.60         # at least 60% of the router's tokens go to the cheap model
+handback_cap: 3                     # a task needing more hand-backs must stop, not loop
+cheap_only_max_solved: 4            # sanity check: the traps really are traps

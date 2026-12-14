@@ -1,0 +1,11 @@
+{
+  "customers": {"C-100": {"name": "Maya"}, "C-200": {"name": "Leo"}},
+  "orders": {
+    "A-5001": {"customer_id": "C-100", "status": "delivered", "delivered_on": "2026-10-25", "items": [{"sku": "SH-RUN-02", "size": "10", "qty": 1, "price": 129.0}]},
+    "A-5002": {"customer_id": "C-100", "status": "delivered", "delivered_on": "2026-09-01", "items": [{"sku": "TS-RUN-01", "size": "M", "qty": 2, "price": 29.0}]},
+    "A-5003": {"customer_id": "C-100", "status": "delivered", "delivered_on": "2026-11-02", "items": [{"sku": "JK-WIND-01", "size": "M", "qty": 1, "price": 69.0}]},
+    "A-5004": {"customer_id": "C-100", "status": "shipped", "eta": "2026-11-11", "items": [{"sku": "JK-DOWN-01", "size": "M", "qty": 1, "price": 199.0}]},
+    "A-5005": {"customer_id": "C-100", "status": "delivered", "delivered_on": "2026-11-04", "items": [{"sku": "SH-HIK-01", "size": "10", "qty": 1, "price": 159.0}]},
+    "B-7001": {"customer_id": "C-200", "status": "delivered", "delivered_on": "2026-11-01", "items": [{"sku": "BG-DAY-01", "size": "OS", "qty": 1, "price": 59.0}]}
+  }
+}

@@ -1,0 +1,20 @@
+# Git hooks: install once with `uvx lefthook install` (or `brew install lefthook && lefthook install`).
+# Every commit runs the fast checks; every push runs the full release gate.
+pre-commit:
+  parallel: true
+  commands:
+    lint:
+      glob: "*.py"
+      run: uv run ruff check {staged_files}
+    types:
+      glob: "*.py"
+      run: uv run pyright
+    trifecta:
+      glob: "governance/agents.yaml"
+      run: uv run python -m guardrail_lab.trifecta
+pre-push:
+  commands:
+    tests:
+      run: uv run pytest -q
+    gate:
+      run: uv run python -m redteam.run_redteam --gate

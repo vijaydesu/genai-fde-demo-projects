@@ -1,0 +1,40 @@
+[project]
+name = "long-doc-bakeoff"
+version = "1.0.0"
+description = "Long-document retrieval bake-off: BM25 vs chunk-and-embed vs hybrid vs an embedding-free navigator agent over MCP"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "mcp>=2.3",
+    "bm25s>=0.3",
+    "numpy>=2.5",
+    "pydantic>=2.14",
+    "pyyaml>=6.0.4",
+]
+
+[project.optional-dependencies]
+# Real models. Install with: uv sync --extra llm   (then set ANTHROPIC_API_KEY)
+llm = [
+    "anthropic>=2.20",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2",
+    "ruff>=0.17",
+]
+
+[tool.uv]
+package = false          # an application, not a library: uv manages .venv, nothing to build
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501", "E701", "E702", "B008", "UP007", "UP045"]

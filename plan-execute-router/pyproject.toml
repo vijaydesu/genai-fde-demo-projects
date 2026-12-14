@@ -1,0 +1,38 @@
+[project]
+name = "plan-execute-router"
+version = "1.0.0"
+description = "A strong model plans once, a cheap model executes, and three hand-back rules return hard work to the planner"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "opentelemetry-sdk>=1.46",
+    "pydantic>=2.14",
+    "pyyaml>=6.0.4",
+]
+
+[project.optional-dependencies]
+# Real models. Install with: uv sync --extra llm   (then set ANTHROPIC_API_KEY)
+llm = [
+    "anthropic>=2.20",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2",
+    "ruff>=0.17",
+]
+
+[tool.uv]
+package = false          # an application, not a library: uv manages .venv, nothing to build
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501", "E701", "E702", "B008", "UP007", "UP045"]

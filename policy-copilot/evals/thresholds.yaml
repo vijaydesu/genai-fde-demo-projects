@@ -1,0 +1,7 @@
+# Release gate. CI fails if any metric drops below its minimum.
+retrieval_hit_rate: 0.95     # expected document appears in the retrieved context
+answer_correctness: 0.90     # answer contains every required fact
+citation_validity: 1.00      # every citation points to a retrieved, permitted chunk
+faithfulness: 0.90           # answer sentences are supported by the cited chunk
+abstention_accuracy: 1.00    # says "I don't know" when it should, and only then
+access_leakage: 0            # restricted documents shown to a role that may not see them (count, max)

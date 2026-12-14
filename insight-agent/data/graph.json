@@ -1,0 +1,13 @@
+{
+  "note": "Service dependency graph (GraphRAG-lite). In production, extract entities and relations from architecture docs and service catalogs; here it is curated to match data/docs/architecture.md.",
+  "nodes": ["checkout", "search", "notifications", "public-api", "payments", "ledger-db", "fraud-score", "catalog-index", "email-vendor"],
+  "edges": [
+    ["checkout", "depends_on", "payments"],
+    ["payments", "depends_on", "ledger-db"],
+    ["payments", "depends_on", "fraud-score"],
+    ["search", "depends_on", "catalog-index"],
+    ["public-api", "depends_on", "payments"],
+    ["public-api", "depends_on", "search"],
+    ["notifications", "depends_on", "email-vendor"]
+  ]
+}

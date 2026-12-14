@@ -1,0 +1,18 @@
+# Release gate for the memory controller (checked on its last pass, after learning).
+passes: 6
+controller_success_min: 0.95          # last-pass success rate
+controller_not_worse_than_top3: true   # success rate >= fixed top-3 retrieval
+token_ratio_vs_top3_max: 0.95          # last-pass input tokens per task <= 95% of fixed top-3
+cost_per_solved_below_top3: true
+learned_actions:                       # the score table must settle on these
+  "none|c0|r0": skip
+  "raw|c0|r0": retrieve
+  "expanded|c0|r0": requery
+  "raw|c1|r0": merge
+  "raw|c0|r1": reuse
+evidence:                              # evidence-linked memory (memctl/evidence.py), 12 ops tasks
+  trace_linked_success_min: 0.9
+  trace_linked_regression_max: 0.0     # tasks that pass with no memory must not fail with it
+  regression_below_insights_only: true
+  not_worse_than_no_memory: true
+  used_insights_linked: true           # every insight that shaped an action links to a real trace span

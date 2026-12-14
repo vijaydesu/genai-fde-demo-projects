@@ -1,0 +1,14 @@
+# Ops tools the evidence-linked memory tasks can call, and the arguments each one needs.
+# An insight that names a tool but leaves out one of these arguments fails the "missing detail" check.
+restart_now: [service]
+drain_then_restart: [service, pool]
+rotate_cert: [host, issuer]
+purge_cdn: [zone, path]
+scale_workers: [queue, replicas]
+pause_queue: [queue]
+rollback_deploy: [service, to]
+renew_token: [client, scope]
+failover_db: [cluster, target]
+reindex_search: [index, mode]
+resize_volume: [volume, size_gb]
+drain_node: [node, grace_s]

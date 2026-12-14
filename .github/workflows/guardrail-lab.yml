@@ -1,0 +1,30 @@
+name: guardrail-lab
+on:
+  push:
+    paths: ['guardrail-lab/**', '.github/workflows/guardrail-lab.yml']
+  pull_request:
+    paths: ['guardrail-lab/**', '.github/workflows/guardrail-lab.yml']
+  workflow_dispatch:
+jobs:
+  redteam:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: guardrail-lab
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with: { enable-cache: true, cache-dependency-glob: 'guardrail-lab/uv.lock' }
+      - name: Create the project environment from uv.lock (with the real-model SDK, so pyright checks its signatures)
+        run: uv sync --locked --extra llm
+      - name: Lint
+        run: uv run ruff check .
+      - name: Type check
+        run: uv run pyright
+      - name: Tests (incl. data integrity)
+        run: uv run pytest -q
+      - name: Red-team release gate (attacks, lethal trifecta, judge calibration, swarm)
+        run: uv run python -m redteam.run_redteam --gate
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: redteam-report, path: guardrail-lab/reports/ }

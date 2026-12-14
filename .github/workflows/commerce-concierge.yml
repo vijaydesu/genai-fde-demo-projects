@@ -1,0 +1,27 @@
+name: commerce-concierge
+on:
+  push:
+    paths: ['commerce-concierge/**', '.github/workflows/commerce-concierge.yml']
+  pull_request:
+    paths: ['commerce-concierge/**', '.github/workflows/commerce-concierge.yml']
+  workflow_dispatch:
+jobs:
+  test-and-evaluate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: commerce-concierge
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with: { enable-cache: true, cache-dependency-glob: 'commerce-concierge/uv.lock' }
+      - name: Create the project environment from uv.lock
+        run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check .
+      - name: Tests (incl. data integrity)
+        run: uv run pytest -q
+      - name: Multi-turn eval gate
+        run: uv run python -m evals.run_evals --gate
+      - name: Scripted demo
+        run: uv run python -m concierge --demo

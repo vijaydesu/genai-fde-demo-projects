@@ -1,0 +1,25 @@
+name: agent-passport-gateway
+on:
+  push:
+    paths: ['agent-passport-gateway/**', '.github/workflows/agent-passport-gateway.yml']
+  pull_request:
+    paths: ['agent-passport-gateway/**', '.github/workflows/agent-passport-gateway.yml']
+  workflow_dispatch:
+jobs:
+  test-and-evaluate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: agent-passport-gateway
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with: { enable-cache: true, cache-dependency-glob: 'agent-passport-gateway/uv.lock' }
+      - name: Create the project environment from uv.lock
+        run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check .
+      - name: Tests (incl. data integrity)
+        run: uv run pytest -q
+      - name: Attack replay and release gate (offline guard)
+        run: uv run python -m evals.run_evals --gate --json reports/gateway.json

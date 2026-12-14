@@ -1,0 +1,43 @@
+[project]
+name = "agent-passport-gateway"
+version = "1.0.0"
+description = "One gateway for every agent call: signed identity, dollar budgets, session-aware guardrails and policy as code"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.168",
+    "uvicorn[standard]>=0.56",
+    "pydantic>=2.14",
+    "pyjwt>=2.15",
+    "pyyaml>=6.0.4",
+    "opentelemetry-sdk>=1.46",
+]
+
+[project.optional-dependencies]
+# Real guardrail model. Install with: uv sync --extra llm   (then set ANTHROPIC_API_KEY)
+llm = [
+    "anthropic>=2.20",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2",
+    "httpx>=0.29",
+    "ruff>=0.17",
+]
+
+[tool.uv]
+package = false          # an application, not a library: uv manages .venv, nothing to build
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = ["ignore::DeprecationWarning:fastapi.testclient", "ignore:Using `httpx` with `starlette.testclient`"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501", "E701", "E702", "B008", "UP007", "UP045"]

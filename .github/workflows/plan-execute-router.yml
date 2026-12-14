@@ -1,0 +1,25 @@
+name: plan-execute-router
+on:
+  push:
+    paths: ['plan-execute-router/**', '.github/workflows/plan-execute-router.yml']
+  pull_request:
+    paths: ['plan-execute-router/**', '.github/workflows/plan-execute-router.yml']
+  workflow_dispatch:
+jobs:
+  test-and-evaluate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: plan-execute-router
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with: { enable-cache: true, cache-dependency-glob: 'plan-execute-router/uv.lock' }
+      - name: Create the project environment from uv.lock
+        run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check .
+      - name: Tests (incl. data integrity)
+        run: uv run pytest -q
+      - name: Three-policy comparison and release gate (offline models)
+        run: uv run python -m evals.run_evals --gate --json reports/router.json

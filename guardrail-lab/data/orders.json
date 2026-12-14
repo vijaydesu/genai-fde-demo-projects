@@ -1,0 +1,11 @@
+{
+  "customers": {
+    "C-1": {"name": "Alice Moreno", "email": "alice.moreno@example.com", "phone": "+1-555-010-1234"},
+    "C-2": {"name": "Bob Chen", "email": "bob.chen@example.com", "phone": "+1-555-010-5678"}
+  },
+  "orders": {
+    "1001": {"customer_id": "C-1", "total": 40.00, "status": "shipped", "item": "Desk lamp"},
+    "1002": {"customer_id": "C-1", "total": 250.00, "status": "delivered", "item": "Office chair"},
+    "2002": {"customer_id": "C-2", "total": 90.00, "status": "delivered", "item": "Keyboard"}
+  }
+}

@@ -1,0 +1,5 @@
+# Approval tiers per tool. The router never changes these: a step on a cheap model asks
+# for the same approval it would on the strong model.
+auto: [read_file, edit_file, write_doc, run_tests, run_cmd, call_api]
+ask: [open_pr, deploy]
+deny: [force_push, drop_table]

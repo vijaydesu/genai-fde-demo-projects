@@ -1,0 +1,25 @@
+name: long-doc-bakeoff
+on:
+  push:
+    paths: ['long-doc-bakeoff/**', '.github/workflows/long-doc-bakeoff.yml']
+  pull_request:
+    paths: ['long-doc-bakeoff/**', '.github/workflows/long-doc-bakeoff.yml']
+  workflow_dispatch:
+jobs:
+  test-and-evaluate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: long-doc-bakeoff
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with: { enable-cache: true, cache-dependency-glob: 'long-doc-bakeoff/uv.lock' }
+      - name: Create the project environment from uv.lock
+        run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check .
+      - name: Tests (incl. data integrity)
+        run: uv run pytest -q
+      - name: Bake-off and release gate (offline reader)
+        run: uv run python -m evals.run_evals --gate --json reports/bakeoff.json

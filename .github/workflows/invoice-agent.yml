@@ -1,0 +1,29 @@
+name: invoice-agent
+on:
+  push:
+    paths: ['invoice-agent/**', '.github/workflows/invoice-agent.yml']
+  pull_request:
+    paths: ['invoice-agent/**', '.github/workflows/invoice-agent.yml']
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: invoice-agent
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with: { enable-cache: true, cache-dependency-glob: 'invoice-agent/uv.lock' }
+      - name: Create the project environment from uv.lock
+        run: uv sync --locked
+      - name: Lint
+        run: uv run ruff check .
+      - name: Tests (incl. data integrity)
+        run: uv run pytest -q
+      - name: End-to-end over a real MCP stdio connection
+        run: |
+          uv run python -m invoice_agent.run reset
+          uv run python -m invoice_agent.run process
+          uv run python -m invoice_agent.run approve INV-1002 --by ci
+          uv run python -m invoice_agent.run ledger

@@ -1,0 +1,35 @@
+{
+  "vendors": {
+    "V-ACME": {"name": "Acme Office Supply", "approved": true, "iban": "DE89370400440532013000"},
+    "V-GLOBEX": {"name": "Globex Cloud", "approved": true, "iban": "GB29NWBK60161331926819"},
+    "V-INITECH": {"name": "Initech Hardware", "approved": true, "iban": "FR1420041010050500013M02606"}
+  },
+  "purchase_orders": {
+    "PO-501": {"vendor_id": "V-ACME", "lines": [{"sku": "PAPER-A4", "qty": 100, "unit_price": 4.50}, {"sku": "TONER-K", "qty": 10, "unit_price": 60.00}]},
+    "PO-502": {"vendor_id": "V-GLOBEX", "lines": [{"sku": "LIC-PRO", "qty": 50, "unit_price": 100.00}]},
+    "PO-503": {"vendor_id": "V-INITECH", "lines": [{"sku": "LAPTOP-14", "qty": 10, "unit_price": 1200.00}]}
+  },
+  "goods_receipts": {
+    "PO-501": {"lines": [{"sku": "PAPER-A4", "qty": 100}, {"sku": "TONER-K", "qty": 10}]},
+    "PO-502": {"lines": [{"sku": "LIC-PRO", "qty": 50}]},
+    "PO-503": {"lines": [{"sku": "LAPTOP-14", "qty": 8}]}
+  },
+  "contracts": [
+    {"vendor_id": "V-GLOBEX", "sku": "LIC-PRO", "unit_price": 100.00, "effective_from": "2025-10-01", "clause": "MSA 2025 Schedule B s.2"},
+    {"vendor_id": "V-GLOBEX", "sku": "LIC-PRO", "unit_price": 110.00, "effective_from": "2026-10-01", "clause": "MSA 2025 Schedule B s.4 (annual uplift)"}
+  ],
+  "invoices": {
+    "INV-1001": {"vendor_id": "V-ACME", "vendor_invoice_no": "A-7781", "po_id": "PO-501", "date": "2026-10-20",
+                 "lines": [{"sku": "PAPER-A4", "qty": 100, "unit_price": 4.50}, {"sku": "TONER-K", "qty": 10, "unit_price": 60.00}]},
+    "INV-1002": {"vendor_id": "V-GLOBEX", "vendor_invoice_no": "G-2026-118", "po_id": "PO-502", "date": "2026-10-28",
+                 "lines": [{"sku": "LIC-PRO", "qty": 50, "unit_price": 110.00}]},
+    "INV-1003": {"vendor_id": "V-INITECH", "vendor_invoice_no": "IN-5540", "po_id": "PO-503", "date": "2026-10-30",
+                 "lines": [{"sku": "LAPTOP-14", "qty": 10, "unit_price": 1200.00}]},
+    "INV-1004": {"vendor_id": "V-ACME", "vendor_invoice_no": "A-7790", "po_id": null, "date": "2026-11-02",
+                 "lines": [{"sku": "CHAIR-ERGO", "qty": 4, "unit_price": 350.00}]},
+    "INV-1005": {"vendor_id": "V-ACME", "vendor_invoice_no": "A-7781", "po_id": "PO-501", "date": "2026-11-03",
+                 "lines": [{"sku": "PAPER-A4", "qty": 100, "unit_price": 4.50}, {"sku": "TONER-K", "qty": 10, "unit_price": 60.00}]}
+  },
+  "ledger": [],
+  "tickets": []
+}

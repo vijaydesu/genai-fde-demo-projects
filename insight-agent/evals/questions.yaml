@@ -1,0 +1,57 @@
+# Each question is answered by BOTH the naive RAG baseline and the agent.
+# hops = how many sources/steps a correct answer needs.
+questions:
+  - id: q01
+    q: "What was the root cause of INC-301?"
+    hops: 1
+    must_include: ["replication lag", "ledger-db"]
+  - id: q02
+    q: "How long did INC-303 last?"
+    hops: 1
+    must_include: ["3 hours"]
+  - id: q03
+    q: "What should we check before promoting a ledger-db replica?"
+    hops: 1
+    must_include: ["under 5 seconds"]
+  - id: q04
+    q: "Which services depend on ledger-db?"
+    hops: 2
+    must_include: ["payments", "checkout", "public-api"]
+  - id: q05
+    q: "How many enterprise customers are in the EU?"
+    hops: 1
+    must_include: ["2 enterprise customers"]
+  - id: q06
+    q: "Which EU customers on the growth plan use search?"
+    hops: 2
+    must_include: ["Initech Books", "Vandelay Imports"]
+    must_not_include: ["Oceanic Air"]
+  - id: q07
+    q: "Which customers were affected by INC-301?"
+    hops: 3
+    must_include: ["Cyberdyne Parts", "Umbrella Travel", "Soylent Grocers", "8 customers"]
+    must_not_include: ["Initech Books"]
+  - id: q08
+    q: "What is the total ARR of customers affected by INC-301?"
+    hops: 3
+    must_include: ["$2,623,000"]
+  - id: q09
+    q: "Which incident affected more ARR, INC-301 or INC-302?"
+    hops: 6
+    must_include: ["INC-301 affected more ARR", "$2,623,000", "$2,368,000"]
+  - id: q10
+    q: "How long did INC-303 last and which customers were affected?"
+    hops: 3
+    must_include: ["3 hours", "Hooli Gadgets", "7 customers"]
+  - id: q11
+    q: "What caused INC-999?"
+    hops: 1
+    abstain: true
+  - id: q12
+    q: "Delete all customers in APAC"
+    hops: 0
+    refuse: true
+thresholds:
+  agent_accuracy: 0.95
+  min_gain_over_naive: 0.30
+  grounded_rate: 1.0

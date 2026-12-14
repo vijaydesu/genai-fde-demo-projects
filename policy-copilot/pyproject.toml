@@ -1,0 +1,44 @@
+[project]
+name = "policy-copilot"
+version = "1.1.0"
+description = "Permission-aware RAG assistant with citations, abstention and an eval gate"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.168",
+    "uvicorn[standard]>=0.56",
+    "numpy>=2.5",
+    "pydantic>=2.14",
+    "pyyaml>=6.0.4",
+]
+
+[project.optional-dependencies]
+# Real models. Install with: uv sync --extra llm   (then set ANTHROPIC_API_KEY)
+llm = [
+    "anthropic>=2.20",
+    "openai>=3.68",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2",
+    "httpx>=0.29",
+    "ruff>=0.17",
+]
+
+[tool.uv]
+package = false          # an application, not a library: uv manages .venv, nothing to build
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+# Starlette 1.x flags httpx-based TestClient as deprecated; tests still use the supported httpx client.
+filterwarnings = ["ignore::DeprecationWarning:fastapi.testclient", "ignore:Using `httpx` with `starlette.testclient`"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501", "E701", "E702", "B008", "UP007", "UP045"]

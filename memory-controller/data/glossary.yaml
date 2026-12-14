@@ -1,0 +1,20 @@
+# Query rewriting for the "re-query" action: how people ask -> how memories are written.
+# Real systems learn this from search logs or let a small model rewrite the query.
+# Keys and values are normalized with memctl.text.normalize before use.
+standby: [replica]
+main: [primary]
+database: [postgres]
+dies: [fails]
+home: [remote]
+people: [staff]
+tunnel: [vpn]
+access: [vpn]
+endpoint: [gateway]
+release: [deploy]
+shipping: [deploy]
+blackout: [freeze]
+keep: [retained]
+app: [application]
+paging: [pagerduty]
+worst: [sev1]
+outages: [incidents]

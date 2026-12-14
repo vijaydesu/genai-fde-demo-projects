@@ -1,0 +1,16 @@
+{
+  "customers": [
+    {"id": 1, "name": "Acme Retail", "plan": "enterprise", "region": "NA", "arr": 480000, "services": ["checkout", "search", "notifications"]},
+    {"id": 2, "name": "Globex Foods", "plan": "enterprise", "region": "EU", "arr": 350000, "services": ["checkout", "notifications"]},
+    {"id": 3, "name": "Initech Books", "plan": "growth", "region": "EU", "arr": 120000, "services": ["search", "notifications"]},
+    {"id": 4, "name": "Umbrella Travel", "plan": "enterprise", "region": "APAC", "arr": 410000, "services": ["public-api"]},
+    {"id": 5, "name": "Stark Outfitters", "plan": "growth", "region": "NA", "arr": 95000, "services": ["checkout"]},
+    {"id": 6, "name": "Wayne Home", "plan": "enterprise", "region": "EU", "arr": 520000, "services": ["search", "checkout"]},
+    {"id": 7, "name": "Hooli Gadgets", "plan": "starter", "region": "NA", "arr": 24000, "services": ["notifications"]},
+    {"id": 8, "name": "Vandelay Imports", "plan": "growth", "region": "EU", "arr": 88000, "services": ["search"]},
+    {"id": 9, "name": "Soylent Grocers", "plan": "starter", "region": "APAC", "arr": 18000, "services": ["checkout", "notifications"]},
+    {"id": 10, "name": "Tyrell Optics", "plan": "growth", "region": "APAC", "arr": 140000, "services": ["public-api", "notifications"]},
+    {"id": 11, "name": "Cyberdyne Parts", "plan": "enterprise", "region": "NA", "arr": 610000, "services": ["public-api", "search"]},
+    {"id": 12, "name": "Oceanic Air", "plan": "growth", "region": "EU", "arr": 76000, "services": ["notifications"]}
+  ]
+}

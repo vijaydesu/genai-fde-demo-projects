@@ -1,0 +1,4 @@
+# Illustrative prices (USD per million tokens) and speeds for the two model tiers.
+# Swap in your provider's current price list before you quote a number.
+strong: {name: strong, price_in: 5.0, price_out: 25.0, base_s: 1.5, out_tok_per_s: 80}
+cheap:  {name: cheap,  price_in: 1.0, price_out: 5.0,  base_s: 0.5, out_tok_per_s: 250}

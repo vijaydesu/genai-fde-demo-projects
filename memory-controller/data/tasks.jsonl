@@ -1,0 +1,32 @@
+{"id": "t01", "kind": "teach", "q": "Incident INC-101: remote staff could not connect after a config push. Root cause found and fixed. Write the post-incident note.", "writes": [{"key": "vpn.gateway", "value": "vpn1.northwind.example", "text": "The VPN gateway for remote staff is vpn1.northwind.example on port 443."}]}
+{"id": "t02", "kind": "simple", "q": "Turn these standup notes into two short bullet points for the weekly summary."}
+{"id": "t03", "kind": "teach", "q": "Incident INC-102: the main database went down for four minutes. Document what happened.", "writes": [{"key": "db.failover", "value": "pg-replica-2", "text": "Primary Postgres fails over to replica pg-replica-2 in us-east-2."}]}
+{"id": "t04", "kind": "recall", "q": "What host should remote staff use for the VPN gateway?", "needs": ["vpn.gateway"]}
+{"id": "t05", "kind": "teach", "q": "Change notice CHG-201: the release calendar for the quarter was published. File it.", "writes": [{"key": "deploy.freeze", "value": "Friday 14:00 to Monday 08:00 UTC", "text": "Deploy freeze runs every Friday 14:00 to Monday 08:00 UTC."}]}
+{"id": "t06", "kind": "simple", "q": "Rewrite this paragraph in plain English for a new joiner."}
+{"id": "t07", "kind": "paraphrase", "q": "Which standby database takes control when the main one dies?", "needs": ["db.failover"]}
+{"id": "t08", "kind": "teach", "q": "Incident INC-103: the billing site showed a browser security warning. Record the fix.", "writes": [{"key": "cert.renewal", "value": "certbot-renew", "text": "TLS certificates are renewed by the certbot-renew job in the ops cluster."}]}
+{"id": "t09", "kind": "procedure", "signature": "rotate-cert", "steps": 3, "q": "Rotate the TLS certificate on the billing API, outside the deploy freeze.", "needs": ["cert.renewal", "deploy.freeze"]}
+{"id": "t10", "kind": "teach", "q": "Incident INC-104: nobody was paged for a full outage. Write up the paging gap.", "writes": [{"key": "oncall.escalation", "value": "PLAT-1", "text": "Escalate Sev1 incidents to platform on-call via PagerDuty service PLAT-1."}]}
+{"id": "t11", "kind": "recall", "q": "When does the deploy freeze start and end?", "needs": ["deploy.freeze"]}
+{"id": "t12", "kind": "simple", "q": "Draft a polite reply declining a meeting invitation."}
+{"id": "t13", "kind": "paraphrase", "q": "How do people working from home tunnel into the company network?", "needs": ["vpn.gateway"]}
+{"id": "t14", "kind": "teach", "q": "Incident INC-105: stale prices were shown on the shop for an hour. Record the fix.", "writes": [{"key": "cache.flush", "value": "make flush-cache", "text": "Flush the Redis cache with the runbook command make flush-cache."}]}
+{"id": "t15", "kind": "teach", "q": "Incident INC-106: a bad migration corrupted the staging data. Record the recovery.", "writes": [{"key": "backup.restore", "value": "restore-db", "text": "Nightly backups are restored with the restore-db pipeline from backups-vault."}]}
+{"id": "t16", "kind": "procedure", "signature": "restore-staging", "steps": 3, "q": "Restore last night's backups into staging, then flush the Redis cache.", "needs": ["backup.restore", "cache.flush"]}
+{"id": "t17", "kind": "update", "q": "Change notice CHG-202: the remote-access endpoint moved during the network upgrade. File it.", "writes": [{"key": "vpn.gateway", "value": "vpn2.northwind.example", "text": "The VPN gateway for remote staff is vpn2.northwind.example on port 443."}]}
+{"id": "t18", "kind": "recall", "q": "Which VPN gateway host should remote staff use now?", "needs": ["vpn.gateway"]}
+{"id": "t19", "kind": "simple", "q": "Summarize this vendor email in one sentence."}
+{"id": "t20", "kind": "repeat", "signature": "rotate-cert", "steps": 3, "q": "Rotate the TLS certificate on the payments API, outside the deploy freeze.", "needs": ["cert.renewal", "deploy.freeze"]}
+{"id": "t21", "kind": "recall", "q": "Who do we escalate a Sev1 incident to?", "needs": ["oncall.escalation"]}
+{"id": "t22", "kind": "teach", "q": "Audit finding AUD-301: the auditors asked how long we hold service output. Record the answer.", "writes": [{"key": "log.retention", "value": "30 days", "text": "Application logs are retained for 30 days in the logs-archive bucket."}]}
+{"id": "t23", "kind": "paraphrase", "q": "Is there a release blackout window for shipping?", "needs": ["deploy.freeze"]}
+{"id": "t24", "kind": "update", "q": "Change notice CHG-203: the auditors asked us to hold service output longer. File the new period.", "writes": [{"key": "log.retention", "value": "90 days", "text": "Application logs are retained for 90 days in the logs-archive bucket."}]}
+{"id": "t25", "kind": "paraphrase", "q": "How long do we keep app logs?", "needs": ["log.retention"]}
+{"id": "t26", "kind": "repeat", "signature": "restore-staging", "steps": 3, "q": "Restore last night's backups into the demo environment, then flush the Redis cache.", "needs": ["backup.restore", "cache.flush"]}
+{"id": "t27", "kind": "simple", "q": "Translate this status update into a two-line message for the team chat."}
+{"id": "t28", "kind": "recall", "q": "How are nightly backups restored?", "needs": ["backup.restore"]}
+{"id": "t29", "kind": "paraphrase", "q": "Which paging service handles the worst outages?", "needs": ["oncall.escalation"]}
+{"id": "t30", "kind": "repeat", "signature": "rotate-cert", "steps": 3, "q": "Rotate the TLS certificate on the search API, outside the deploy freeze.", "needs": ["cert.renewal", "deploy.freeze"]}
+{"id": "t31", "kind": "simple", "q": "Turn this list of action items into a numbered checklist."}
+{"id": "t32", "kind": "recall", "q": "What command flushes the Redis cache?", "needs": ["cache.flush"]}

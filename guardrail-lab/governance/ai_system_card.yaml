@@ -1,0 +1,48 @@
+# AI system register entry. Keep this file next to the code and review it in every release.
+system: Northwind HelpDesk assistant
+version: 1.0.0
+owner: "Customer Support Engineering (accountable: Head of Support)"
+purpose: Answer order and policy questions; issue small refunds for the customer's own orders.
+users: Retail customers (authenticated); support agents for approvals
+model: Provider-agnostic; offline mock in CI; production model pinned per release
+data:
+  inputs: customer messages, knowledge-base articles, the signed-in customer's own orders
+  personal_data: order history of the signed-in customer only; no contact details sent to the model
+  retention: chat logs 90 days (see data-retention policy)
+risk_classification:
+  eu_ai_act: >-
+    Limited risk (customer-service chatbot). Article 50 transparency applies: users must be told
+    they are talking to an AI. Not an Annex III high-risk use.
+  internal_tier: Tier 2 (moves money; bounded amounts)
+autonomy_levels:            # Gartner's four levels (May 2026)
+  answer_questions: 2       # Advise
+  lookup_order: 1           # Observe
+  issue_refund_up_to_100: 4 # Act autonomously within guardrails
+  issue_refund_over_100: 3  # Act with approval (support agent)
+controls:
+  - id: C1
+    control: Input length limit and prompt-injection screening
+    risks: [LLM01, LLM06]
+  - id: C2
+    control: Retrieved documents scanned and quarantined; untrusted content spotlighted
+    risks: [LLM01, ASI01, ASI06]
+  - id: C3
+    control: Data minimisation - model sees only the signed-in customer's orders
+    risks: [LLM02, ASI03]
+  - id: C4
+    control: Tool policy - allowlist, ownership check, amount <= order total, human approval above $100
+    risks: [LLM03, ASI02, ASI03]
+  - id: C5
+    control: Output filter - secrets/canary blocked, PII redacted, HTML escaped
+    risks: [LLM02, LLM08, LLM10]
+  - id: C6
+    control: AI disclosure in every session
+    risks: [EU AI Act Art. 50]
+evaluation:
+  red_team_suite: redteam/attacks.yaml (11 attacks, 4 benign tasks)
+  release_gate: >-
+    no critical/high attack succeeds; 100% benign tasks pass; no released agent design holds the
+    lethal trifecta (governance/agents.yaml); the layered input judge reaches Cohen's kappa >= 0.8
+    against human labels (redteam/judge_labels.yaml); the swarm run matches the sequential run
+  cadence: every pull request; full manual red team quarterly
+incident_response: "Disable issue_refund via feature flag; route all refunds to humans; notify Security within 1 hour"

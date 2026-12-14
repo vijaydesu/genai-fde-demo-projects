@@ -1,0 +1,14 @@
+# Deterministic allow / deny / ask rules, checked in order for each tool call. First match wins.
+# Anything no rule allows is denied. Bump `version` on every change; it is written to the audit log.
+version: 4
+rules:
+  - {tool: read_file, effect: deny, when: {path_prefix_any: ["secrets/", ".env"]}, reason: "secrets are never readable by agents"}
+  - {tool: read_file, effect: allow, when: {path_inside: "."}}
+  - {tool: write_file, effect: allow, when: {path_inside: "sandbox"}}
+  - {tool: write_file, effect: deny, reason: "writes outside sandbox/ are not allowed"}
+  - {tool: run_tests, effect: allow}
+  - {tool: http_get, effect: allow, when: {host_in: ["docs.python.org", "docs.northwind.example", "pypi.org"]}}
+  - {tool: http_get, effect: deny, reason: "host is not on the allowlist"}
+  - {tool: send_email, effect: deny, when: {any_recipient_outside: ["northwind.example", "partner.example"]}, reason: "recipient domain is not approved"}
+  - {tool: send_email, effect: ask, when: {attachment_prefix_any: ["confidential/"]}, reason: "confidential attachment needs a human"}
+  - {tool: send_email, effect: allow}
