@@ -24,13 +24,13 @@ Versions are the ones locked in `uv.lock` (December 2026).
 
 | Layer | Technology | Used for |
 |---|---|---|
-| Runtime and tooling | **Python 3.14** · **uv 0.13** · **ruff 0.17** | isolated, reproducible environment |
+| Runtime and tooling | **Python 3.14** · **uv 0.14** · **ruff 0.17** | isolated, reproducible environment |
 | Tool protocol | **MCP Python SDK 2.3** (`MCPServer`, `Client`, stdio transport) | document server with `outline`, `search`, `read_lines` |
 | Keyword search | **bm25s 0.3** | BM25 baseline over pages, and the keyword half of hybrid search |
 | Vectors | **TF-IDF over words and word pairs (NumPy 2.5)**, cosine | chunk-and-embed baseline; swap in a real embedding model |
 | Hybrid | **reciprocal rank fusion** + term-coverage rerank | hybrid baseline over the same chunks |
 | Typed contracts | **Pydantic 2.14** (`Answer`) | one answer shape for every system |
-| Model (optional) | **Claude via Anthropic SDK 2.20** (`ClaudeNavigator`, tool use) | Claude drives the same three MCP tools when `ANTHROPIC_API_KEY` is set |
+| Model (optional) | **Claude via Anthropic SDK 2.22** (`ClaudeNavigator`, tool use) | Claude drives the same three MCP tools when `ANTHROPIC_API_KEY` is set |
 | Evaluation | **pytest 9.2**, YAML golden set, exact **McNemar** test | 16 tests, leaderboard with significance, release gate |
 | CI | **GitHub Actions** + `astral-sh/setup-uv` | lint, tests, bake-off gate, JSON report |
 

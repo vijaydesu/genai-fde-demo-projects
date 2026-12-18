@@ -19,14 +19,14 @@ Versions are the ones locked in `uv.lock` (December 2026).
 
 | Layer | Technology | Used for |
 |---|---|---|
-| Runtime and tooling | **Python 3.14** · **uv 0.13** · **ruff 0.17** | isolated, reproducible environment |
+| Runtime and tooling | **Python 3.14** · **uv 0.14** · **ruff 0.17** | isolated, reproducible environment |
 | Agent orchestration | **LangGraph 1.3** (`StateGraph`, conditional edges, loop, recursion limit) | plan → decide → act → grade loop, answer → verify |
 | Tool protocol | **MCP Python SDK 2.3** (`MCPServer`, `Client`, stdio transport) | knowledge server with 5 tools, usable from any MCP client |
 | Document retrieval | **BM25 + TF-IDF vectors (NumPy 2.5)** fused with **reciprocal rank fusion** | hybrid search over incident reports, architecture docs, runbooks |
 | Graph retrieval | **GraphRAG-lite**: entity/relation graph (JSON) + breadth-first traversal | "who depends on this service", transitively |
 | Structured retrieval | **SQLite**, read-only URI mode + `set_authorizer` | text-to-SQL over customers, with writes and other tables refused |
 | Typed contracts | **Pydantic 2.14** (`Plan`, `ToolCall`) | planner and tool-choice outputs validated before use |
-| Model (optional) | **Claude via Anthropic SDK 2.20** (`ClaudePolicy`) | real planning and answer writing when `ANTHROPIC_API_KEY` is set |
+| Model (optional) | **Claude via Anthropic SDK 2.22** (`ClaudePolicy`) | real planning and answer writing when `ANTHROPIC_API_KEY` is set |
 | Evaluation | **pytest 9.2**, YAML question set, naive-vs-agent comparison | 16 tests + a release gate |
 | CI | **GitHub Actions** + `astral-sh/setup-uv` | tests, gate, end-to-end run over a real MCP stdio connection |
 

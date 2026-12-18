@@ -6,17 +6,17 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.168",
-    "uvicorn[standard]>=0.56",
+    "uvicorn[standard]>=0.58",
     "numpy>=2.5",
     "pydantic>=2.14",
-    "pyyaml>=6.0.4",
+    "pyyaml>=6.0.5",
 ]
 
 [project.optional-dependencies]
 # Real models. Install with: uv sync --extra llm   (then set ANTHROPIC_API_KEY)
 llm = [
-    "anthropic>=2.20",
-    "openai>=3.68",
+    "anthropic>=2.22",
+    "openai>=3.73",
 ]
 
 [dependency-groups]

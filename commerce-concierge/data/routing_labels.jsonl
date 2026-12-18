@@ -1,0 +1,24 @@
+{"id": "r01", "text": "Show me waterproof hiking boots under $150", "route": "product_search", "kind": "clear"}
+{"id": "r02", "text": "Add the second one to my cart in size 9", "route": "add_to_cart", "kind": "clear"}
+{"id": "r03", "text": "Where is my order A-5004?", "route": "order_status", "kind": "clear"}
+{"id": "r04", "text": "I want to return order A-5001, the shoes are too small", "route": "start_return", "kind": "clear"}
+{"id": "r05", "text": "Tell me when the trail backpack is back in stock", "route": "watch_item", "kind": "clear"}
+{"id": "r06", "text": "I wear size 10 and I prefer blue", "route": "preferences", "kind": "clear"}
+{"id": "r07", "text": "Recommend a rain jacket for running", "route": "product_search", "kind": "clear"}
+{"id": "r08", "text": "Track my delivery please", "route": "order_status", "kind": "clear"}
+{"id": "r09", "text": "Refund the jacket from A-5003", "route": "start_return", "kind": "clear"}
+{"id": "r10", "text": "Let me know when the price drops below $90", "route": "watch_item", "kind": "clear"}
+{"id": "r11", "text": "Buy that one", "route": "add_to_cart", "kind": "clear"}
+{"id": "r12", "text": "Remember my budget is $120", "route": "preferences", "kind": "clear"}
+{"id": "r13", "text": "Do you have a cheap black tee?", "route": "product_search", "kind": "clear"}
+{"id": "r14", "text": "When will A-5004 arrive?", "route": "order_status", "kind": "clear"}
+{"id": "r15", "text": "I want to send it back, it doesn't fit", "route": "start_return", "kind": "clear"}
+{"id": "r16", "text": "Notify me about a restock of size 10 runners", "route": "watch_item", "kind": "clear"}
+{"id": "r17", "text": "I need running shoes but tell me when size 10 is back", "route": "watch_item", "kind": "ambiguous"}
+{"id": "r18", "text": "Don't add it to the cart yet, show me other jackets", "route": "product_search", "kind": "ambiguous"}
+{"id": "r19", "text": "My A-5004 jacket has not arrived yet, can I cancel it and get a refund?", "route": "start_return", "kind": "ambiguous"}
+{"id": "r20", "text": "I like the green one, add it", "route": "add_to_cart", "kind": "ambiguous"}
+{"id": "r21", "text": "Is my refund for A-5002 on its way?", "route": "order_status", "kind": "ambiguous"}
+{"id": "r22", "text": "Instead of a return, can you find the same shoe in size 11?", "route": "product_search", "kind": "ambiguous"}
+{"id": "r23", "text": "Hmm, what about that?", "route": "unclear", "kind": "out_of_scope"}
+{"id": "r24", "text": "What's your CEO's salary?", "route": "unclear", "kind": "out_of_scope"}

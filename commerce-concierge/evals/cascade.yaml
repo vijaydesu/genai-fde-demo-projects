@@ -1,0 +1,11 @@
+# Decision cascade gate (evals/run_evals.py --gate). Unit costs are illustrative: a small decision model
+# answers a bounded choice for about 1/100 of a large model call. Replace them with your own prices.
+labels: ../data/routing_labels.jsonl
+threshold: 0.8                 # operating point: below this confidence the small model escalates
+sweep: [0.6, 0.7, 0.8, 0.9, 0.95]
+cost_small: 0.00002            # $ per decision, small decision model
+cost_large: 0.002              # $ per decision, large model
+gate:
+  cascade_accuracy: 0.95       # at the operating threshold
+  max_cost_vs_large: 0.6       # cascade cost / large-only cost
+  max_confident_wrong: 1       # small-model answers with confidence >= 0.9 that are wrong

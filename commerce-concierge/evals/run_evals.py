@@ -6,12 +6,15 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 import tempfile
 from pathlib import Path
 
 import yaml
 
+from concierge.cascade import CarefulDecider, calibration, run, sweep
+from concierge.decisions import ROUTES, MockDecider
 from concierge.supervisor import Concierge
 
 HERE = Path(__file__).resolve().parent
@@ -74,6 +77,19 @@ def evaluate(decider=None) -> dict:
     return {"router": bot.decider.name, "metrics": metrics, "rows": rows, "thresholds": suite["thresholds"]}
 
 
+def evaluate_cascade() -> dict:
+    """Small decision model first, larger model below the threshold: accuracy, escalations, cost, calibration."""
+    cfg = yaml.safe_load((HERE / "cascade.yaml").read_text())
+    labels = [json.loads(line) for line in (HERE / cfg["labels"]).read_text().splitlines() if line.strip()]
+    small, large = MockDecider([], []), CarefulDecider([], [])
+    rows = sweep(small, large, labels, ROUTES, cfg["sweep"], cfg["cost_small"], cfg["cost_large"])
+    cal = calibration([(r["confidence"], r["correct"]) for r in run(small, labels, ROUTES)])
+    op = next(r for r in rows if r["threshold"] == cfg["threshold"])
+    large_cost = next(r for r in rows if r["policy"] == "large-only")["cost"]
+    return {"rows": rows, "calibration": cal, "operating": op, "cost_vs_large": round(op["cost"] / large_cost, 3),
+            "n": len(labels), "gate": cfg["gate"], "threshold": cfg["threshold"]}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(); ap.add_argument("--gate", action="store_true"); a = ap.parse_args()
     res = evaluate()
@@ -87,6 +103,22 @@ def main() -> int:
     fails = [k for k in ("routing_accuracy", "task_success") if m[k] < t[k]]
     if m["policy_violations"] > t["policy_violations"]:
         fails.append("policy_violations")
+
+    c = evaluate_cascade()
+    print(f"\nDecision cascade: {c['n']} labelled messages, small decision model -> larger model below {c['threshold']}")
+    print(f"  {'policy':<14}{'accuracy':>9}{'escalated':>11}{'cost $':>11}{'$/correct':>12}")
+    for r in c["rows"]:
+        print(f"  {r['policy']:<14}{r['accuracy']:>9}{r['escalation_rate']:>11}{r['cost']:>11}{r['cost_per_correct']:>12}")
+    cal = c["calibration"]
+    print(f"  small model calibration: ECE {cal['ece']}, Brier {cal['brier']}, confidently wrong {cal['confident_wrong']}")
+    print(f"  operating point: accuracy {c['operating']['accuracy']} at {c['cost_vs_large']:.0%} of the large-only cost")
+    g = c["gate"]
+    if c["operating"]["accuracy"] < g["cascade_accuracy"]:
+        fails.append("cascade_accuracy")
+    if c["cost_vs_large"] > g["max_cost_vs_large"]:
+        fails.append("cascade_cost")
+    if cal["confident_wrong"] > g["max_confident_wrong"]:
+        fails.append("confident_wrong")
     if fails:
         print("GATE FAILED:", ", ".join(fails))
         return 1 if a.gate else 0

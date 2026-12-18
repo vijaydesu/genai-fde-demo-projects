@@ -6,17 +6,17 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.168",
-    "uvicorn[standard]>=0.56",
+    "uvicorn[standard]>=0.58",
     "pydantic>=2.14",
     "pyjwt>=2.15",
-    "pyyaml>=6.0.4",
+    "pyyaml>=6.0.5",
     "opentelemetry-sdk>=1.46",
 ]
 
 [project.optional-dependencies]
 # Real guardrail model. Install with: uv sync --extra llm   (then set ANTHROPIC_API_KEY)
 llm = [
-    "anthropic>=2.20",
+    "anthropic>=2.22",
 ]
 
 [dependency-groups]
