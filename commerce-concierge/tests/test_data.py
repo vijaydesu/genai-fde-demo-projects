@@ -24,3 +24,16 @@ def test_edge_cases_are_present():
     assert sum(i["price"] * i["qty"] for i in ORD["orders"]["A-5005"]["items"]) > 150
     assert ORD["orders"]["B-7001"]["customer_id"] != "C-100"
     assert {p["category"] for p in CAT.values()} == {"shoes", "jackets", "tshirts", "bags"}
+
+
+def test_routing_labels_cover_every_route_and_the_hard_cases():
+    import re
+
+    from concierge.decisions import ROUTES
+    rows = [json.loads(x) for x in (ROOT / "data" / "routing_labels.jsonl").read_text().splitlines() if x.strip()]
+    assert len(rows) == 24 and len({r["id"] for r in rows}) == 24
+    assert {r["route"] for r in rows} == set(ROUTES) | {"unclear"}
+    assert sum(r["kind"] == "ambiguous" for r in rows) == 6 and sum(r["kind"] == "out_of_scope" for r in rows) == 2
+    for r in rows:
+        for oid in re.findall(r"\b[A-Z]-\d{4}\b", r["text"]):
+            assert oid in ORD["orders"], (r["id"], oid)

@@ -28,12 +28,12 @@ Versions are the ones locked in `uv.lock` (December 2026).
 
 | Layer | Technology | Used for |
 |---|---|---|
-| Runtime and tooling | **Python 3.14** · **uv 0.13** · **ruff 0.17** | isolated, reproducible environment |
+| Runtime and tooling | **Python 3.14** · **uv 0.14** · **ruff 0.17** | isolated, reproducible environment |
 | Agent orchestration | **LangGraph 1.3** (`StateGraph`, `interrupt`, `Command`) | fetch → match → investigate → verify → autonomy → approval → post |
 | Durable state | **langgraph-checkpoint-sqlite 3.2** (`AsyncSqliteSaver`) | paused approvals survive restarts |
 | Tool protocol | **MCP Python SDK 2.3** (`MCPServer`, stdio client) | fake ERP exposed as an MCP server |
 | Harness | `harness.yaml` allowlist, budgets, autonomy levels, audit log | blocks tools not on the list |
-| Model (optional) | **Anthropic SDK 2.20** / **OpenAI SDK 3.68**; deterministic mock offline | proposes resolutions; verifier loop checks them |
+| Model (optional) | **Anthropic SDK 2.22** / **OpenAI SDK 3.73**; deterministic mock offline | proposes resolutions; verifier loop checks them |
 | Evaluation | **pytest 9.2** + **AnyIO 4.16** | async graph and MCP tests |
 | CI | **GitHub Actions** + `astral-sh/setup-uv` | lint, tests, CLI end-to-end |
 

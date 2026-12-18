@@ -27,12 +27,12 @@ Versions are the ones locked in `uv.lock` (December 2026).
 
 | Layer | Technology | Used for |
 |---|---|---|
-| Runtime and tooling | **Python 3.14** · **uv 0.13** · **ruff 0.17** | isolated, reproducible environment |
+| Runtime and tooling | **Python 3.14** · **uv 0.14** · **ruff 0.17** | isolated, reproducible environment |
 | Typed plans | **Pydantic 2.14** (`Plan`, `PlanStep`, `HandBack`) | planner–executor contract; closed tool set, `extra="forbid"` |
 | Routing loop | plain Python (`pxrouter/router.py`, about 80 lines) | attempts, hand-backs, cap, three policies |
 | Approvals | **PyYAML 6** policy file (`data/approvals.yaml`) | `ask` tier for pull requests and deploys, whatever model runs the step |
 | Tracing | **OpenTelemetry SDK 1.46** + JSONL | one span per model call, approval, hand-back and stop |
-| Model (optional) | **Claude via Anthropic SDK 2.20** (`ClaudePlanner`) | Claude writes and revises the typed plan |
+| Model (optional) | **Claude via Anthropic SDK 2.22** (`ClaudePlanner`) | Claude writes and revises the typed plan |
 | Evaluation | **pytest 9.2**, YAML thresholds | 16 tests, three-policy comparison, release gate |
 | CI | **GitHub Actions** + `astral-sh/setup-uv` | lint, tests, gate, JSON report |
 

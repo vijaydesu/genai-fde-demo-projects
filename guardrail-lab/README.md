@@ -31,7 +31,7 @@ Versions are the ones locked in `uv.lock` (December 2026).
 
 | Layer | Technology | Used for |
 |---|---|---|
-| Runtime and tooling | **Python 3.14** · **uv 0.13** · **ruff 0.17** · **pyright 1.1** · **lefthook** | isolated environment, lint, type checks, git hooks |
+| Runtime and tooling | **Python 3.14** · **uv 0.14** · **ruff 0.17** · **pyright 1.1** · **lefthook** | isolated environment, lint, type checks, git hooks |
 | Guardrails | input filter, retrieved-content sanitizer, output filter (PII, canary, secrets), tool policy | defence in depth, each layer testable |
 | Security frameworks | **OWASP Top 10 for LLM Apps 2026** + **OWASP Top 10 for Agentic Apps** | every attack and control mapped to an id |
 | Red teaming | YAML attack suite (11 attacks, 4 benign) + runner, guardrails OFF vs ON | security release gate |
@@ -39,7 +39,7 @@ Versions are the ones locked in `uv.lock` (December 2026).
 | Judge calibration | confusion matrix, precision, recall, **Cohen's kappa** on 24 human-labelled messages | decides whether a detector may gate on its own |
 | Swarm runner | **asyncio** semaphore, timeouts, retries with backoff | fan-out of the suite that must match the sequential verdicts |
 | Governance | AI system card (YAML) aligned to **NIST AI RMF** / **ISO/IEC 42001** / **EU AI Act** fields | register, owners, controls → risks |
-| Model (optional) | **Anthropic SDK 2.20**; deterministic vulnerable mock offline | run the same suite against a real model |
+| Model (optional) | **Anthropic SDK 2.22**; deterministic vulnerable mock offline | run the same suite against a real model |
 | Config | **PyYAML 6** | attack suite, system card |
 | Evaluation | **pytest 9.2** | guardrail unit tests + gate |
 | CI | **GitHub Actions** + `astral-sh/setup-uv` | lint, tests, red-team gate |

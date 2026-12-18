@@ -5,13 +5,13 @@ description = "GenAI security lab: guardrails, OWASP-mapped red team, lethal-tri
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "pyyaml>=6.0.4",
+    "pyyaml>=6.0.5",
 ]
 
 [project.optional-dependencies]
 # Real models. Install with: uv sync --extra llm   (then set ANTHROPIC_API_KEY)
 llm = [
-    "anthropic>=2.20",
+    "anthropic>=2.22",
 ]
 
 [dependency-groups]

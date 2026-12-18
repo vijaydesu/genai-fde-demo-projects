@@ -25,11 +25,11 @@ Versions are the ones locked in `uv.lock` (December 2026).
 
 | Layer | Technology | Used for |
 |---|---|---|
-| Runtime and tooling | **Python 3.14** · **uv 0.13** · **ruff 0.17** | isolated, reproducible environment |
-| API | **FastAPI 0.168** + **Uvicorn 0.56** | `POST /v1/passports`, `POST /v1/call`, so a harness only changes its base URL |
+| Runtime and tooling | **Python 3.14** · **uv 0.14** · **ruff 0.17** | isolated, reproducible environment |
+| API | **FastAPI 0.168** + **Uvicorn 0.58** | `POST /v1/passports`, `POST /v1/call`, so a harness only changes its base URL |
 | Identity | **PyJWT 2.15** (HS256, short expiry) | one signed passport per agent run: agent, run id, tools, expiry |
 | Typed contracts | **Pydantic 2.14** (`CallRequest`, `extra="forbid"`) | request validation |
-| Guardrail | `CueGuard` (offline decision-model stand-in) or **Claude Haiku 5.5 via Anthropic SDK 2.20** (`ClaudeGuard`) | attack score per message and per session |
+| Guardrail | `CueGuard` (offline decision-model stand-in) or **Claude Haiku 5.5 via Anthropic SDK 2.22** (`ClaudeGuard`) | attack score per message and per session |
 | Redaction | regular expressions | API keys, AWS keys, private keys, cards, SSNs, phone numbers |
 | Policy as code | **PyYAML 6** (`data/policy.yaml`, versioned) | deterministic allow / deny / ask per tool |
 | Audit and tracing | JSONL + **OpenTelemetry SDK 1.46** | one line and one span per decision |

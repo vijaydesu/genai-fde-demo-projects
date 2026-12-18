@@ -31,14 +31,14 @@ Versions are the ones locked in `uv.lock` (December 2026).
 
 | Layer | Technology | Used for |
 |---|---|---|
-| Runtime and tooling | **Python 3.14** · **uv 0.13** · **ruff 0.17** | isolated, reproducible environment |
+| Runtime and tooling | **Python 3.14** · **uv 0.14** · **ruff 0.17** | isolated, reproducible environment |
 | Memory store | **SQLite** (standard library) | facts with keys and versions, successful runs; `merge`, `forget` |
 | Retrieval | **bm25s 0.3** over memory texts (needs NumPy 2.5) | the `retrieve` and `requery` operations and the state probe |
 | Query rewriting | glossary in `data/glossary.yaml` | the `requery` operation (stand-in for a small rewrite model) |
 | Controller | **UCB1 contextual bandit** in plain Python | score table per state and action |
 | Typed contracts | **Pydantic 2.14** (`Task`, `Write`) | workload schema with `extra="forbid"` |
 | Evidence-linked memory | **SQLite** insights → compilations → spans, three plain-Python checks | `memctl/evidence.py`: conflict, failed-run origin, missing detail; descend to evidence |
-| Model (optional) | **Claude via Anthropic SDK 2.20** (`ClaudeAgent`) | does the tasks for real when `ANTHROPIC_API_KEY` is set |
+| Model (optional) | **Claude via Anthropic SDK 2.22** (`ClaudeAgent`) | does the tasks for real when `ANTHROPIC_API_KEY` is set |
 | Evaluation | **pytest 9.2**, YAML thresholds | 22 tests, three-policy comparison, gain/regression report, release gate |
 | CI | **GitHub Actions** + `astral-sh/setup-uv` | lint, tests, gate, JSON report |
 
