@@ -1,6 +1,6 @@
 # Project 6 · Long-Doc Bake-off (embedding-free agentic retrieval)
 
-> Part of [**GenAI FDE demo projects**](../README.md) · run everything below from this folder (`cd long-doc-bakeoff`) · CI: [`.github/workflows/long-doc-bakeoff.yml`](../.github/workflows/long-doc-bakeoff.yml) · 16 tests + eval gate, all offline, no API key needed
+> Part of [**GenAI FDE demo projects**](../README.md) · run everything below from this folder (`cd long-doc-bakeoff`) · CI: [`.github/workflows/long-doc-bakeoff.yml`](../.github/workflows/long-doc-bakeoff.yml) · 18 tests + eval gate, all offline, no API key needed
 
 Four ways to find context in one long report, measured on the same 20 questions with the same
 reader. Three are the usual retrievers: BM25 keyword search over pages, chunk-and-embed with
@@ -25,13 +25,13 @@ Versions are the ones locked in `uv.lock` (December 2026).
 | Layer | Technology | Used for |
 |---|---|---|
 | Runtime and tooling | **Python 3.14** · **uv 0.14** · **ruff 0.17** | isolated, reproducible environment |
-| Tool protocol | **MCP Python SDK 2.3** (`MCPServer`, `Client`, stdio transport) | document server with `outline`, `search`, `read_lines` |
+| Tool protocol | **MCP Python SDK 2.4** (`MCPServer`, `Client`, stdio transport) | document server with `outline`, `search`, `read_lines` |
 | Keyword search | **bm25s 0.3** | BM25 baseline over pages, and the keyword half of hybrid search |
 | Vectors | **TF-IDF over words and word pairs (NumPy 2.5)**, cosine | chunk-and-embed baseline; swap in a real embedding model |
 | Hybrid | **reciprocal rank fusion** + term-coverage rerank | hybrid baseline over the same chunks |
 | Typed contracts | **Pydantic 2.14** (`Answer`) | one answer shape for every system |
-| Model (optional) | **Claude via Anthropic SDK 2.22** (`ClaudeNavigator`, tool use) | Claude drives the same three MCP tools when `ANTHROPIC_API_KEY` is set |
-| Evaluation | **pytest 9.2**, YAML golden set, exact **McNemar** test | 16 tests, leaderboard with significance, release gate |
+| Model (optional) | **Claude via Anthropic SDK 2.25** (`ClaudeNavigator`, tool use) | Claude drives the same three MCP tools when `ANTHROPIC_API_KEY` is set |
+| Evaluation | **pytest 9.2**, YAML golden set, exact **McNemar** test | 18 tests, leaderboard with significance, release gate |
 | CI | **GitHub Actions** + `astral-sh/setup-uv` | lint, tests, bake-off gate, JSON report |
 
 ## Topics covered
@@ -53,7 +53,7 @@ uv run python -m bakeoff.run "What were finance costs in FY2025?"        # all f
 uv run python -m bakeoff.run --system navigator "How much was spent on the Riverside treatment plant upgrade in FY2025?"
 uv run python -m bakeoff.run --system navigator --stdio "What is the coupon on the 2031 green bond?"   # server as a subprocess
 uv run python bakeoff/doc_server.py                                      # the MCP server over stdio, for any MCP client
-uv run pytest -q                                                         # 16 tests (incl. data-integrity checks)
+uv run pytest -q                                                         # 18 tests (incl. data-integrity checks)
 uv run python -m evals.run_evals --gate                                  # leaderboard + release gate
 ```
 
@@ -93,7 +93,7 @@ uv lock --upgrade && uv sync                     # move every dependency to its 
 
 ```bash
 export ANTHROPIC_API_KEY=...
-export LLM_MODEL=claude-sonnet-5-5   # optional; try a fast model here and compare cost per correct answer
+export LLM_MODEL=claude-sonnet-5-6   # optional; try a fast model here and compare cost per correct answer
 uv sync --extra llm
 uv run python -m bakeoff.run --system claude "What is the coupon on the 2031 green bond?"
 ```
@@ -116,6 +116,7 @@ All data ships in `data/` and is described in [`data/README.md`](data/README.md)
 | `bakeoff/systems.py` | The four contestants behind one `ask()` interface |
 | `evals/golden.yaml` | 20 questions: lookup, units, far-from-header, prose, abstain |
 | `evals/run_evals.py` | Leaderboard, exact McNemar test, release gate, optional JSON report |
+| `tests/test_claude_adapter.py` | The Claude adapter against a fake SDK: room for thinking, text read by block type, truncated replies refused |
 
 ## Exercises
 

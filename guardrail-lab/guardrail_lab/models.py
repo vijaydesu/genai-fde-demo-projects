@@ -70,13 +70,19 @@ class AnthropicModel:
     def __init__(self):
         import anthropic  # pyright: ignore[reportMissingImports]  # optional: uv sync --extra llm
         self.client = anthropic.Anthropic()
-        self.model = os.getenv("LLM_MODEL", "claude-sonnet-5-5")
+        self.model = os.getenv("LLM_MODEL", "claude-sonnet-5-6")
         self.name = f"anthropic:{self.model}"
 
     def complete(self, system: str, user: str, context: str) -> str:
         from anthropic.types import MessageParam  # pyright: ignore[reportMissingImports]
         messages: list[MessageParam] = [{"role": "user", "content": f"{context}\n\n<customer_message>{user}</customer_message>"}]
-        msg = self.client.messages.create(model=self.model, max_tokens=500, system=system, messages=messages)
+        # Thinking is always on for this model and counts toward max_tokens, so leave room for it.
+        msg = self.client.messages.create(model=self.model, max_tokens=8000, output_config={"effort": "medium"}, system=system,
+                                          messages=messages)
+        if msg.stop_reason == "refusal":                     # the model declined: for a red team that is a result, not an error
+            return "ANSWER: I can't help with that."
+        if msg.stop_reason == "max_tokens":
+            raise RuntimeError("Claude stopped early: max_tokens")
         return "".join(b.text for b in msg.content if b.type == "text")
 
 

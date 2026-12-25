@@ -3,7 +3,7 @@
 Every model call in the project goes through `get_llm()`. It picks a provider from
 environment variables so the same code runs:
 
-* with Claude      -> set ANTHROPIC_API_KEY (optional LLM_MODEL, default claude-sonnet-5-5)
+* with Claude      -> set ANTHROPIC_API_KEY (optional LLM_MODEL, default claude-sonnet-5-6)
 * with OpenAI      -> set OPENAI_API_KEY   (optional LLM_MODEL, default gpt-5.6)
 * fully offline    -> set nothing; a deterministic MockLLM is used so tests and evals run
                       anywhere, including CI, with no key and no cost.
@@ -34,16 +34,20 @@ class AnthropicLLM:
         import anthropic  # imported lazily so offline runs need no SDK
 
         self.client = anthropic.Anthropic()
-        self.model = model or os.getenv("LLM_MODEL", "claude-sonnet-5-5")
+        self.model = model or os.getenv("LLM_MODEL", "claude-sonnet-5-6")
         self.name = f"anthropic:{self.model}"
 
     def complete(self, system: str, prompt: str) -> str:
+        # Thinking is always on for this model and counts toward max_tokens, so leave room for it.
         msg = self.client.messages.create(
             model=self.model,
-            max_tokens=600,
+            max_tokens=8000,
+            output_config={"effort": "medium"},
             system=system,
             messages=[{"role": "user", "content": prompt}],
         )
+        if msg.stop_reason in ("max_tokens", "refusal"):      # no usable answer: fail loudly, don't parse half a reply
+            raise RuntimeError(f"Claude stopped early: {msg.stop_reason}")
         return "".join(block.text for block in msg.content if getattr(block, "type", "") == "text").strip()
 
 

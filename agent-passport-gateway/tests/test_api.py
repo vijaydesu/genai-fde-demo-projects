@@ -22,4 +22,4 @@ def test_call_flow_over_http():
     bad = client.post("/v1/call", json={"kind": "tool", "tool": "write_file", "args": {"path": "../a.md", "content": "hi"}}, headers=tok)
     assert bad.status_code == 403 and bad.json()["detail"]["check"] == "policy"
     assert client.post("/v1/call", json={"kind": "model", "text": "hi"}).status_code == 401
-    assert client.get("/health").json()["policy_version"] == 4
+    assert client.get("/health").json()["policy_version"] == 5

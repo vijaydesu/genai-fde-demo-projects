@@ -1,6 +1,6 @@
 # Project 8 · Plan–Execute Router (planner and executor model routing)
 
-> Part of [**GenAI FDE demo projects**](../README.md) · run everything below from this folder (`cd plan-execute-router`) · CI: [`.github/workflows/plan-execute-router.yml`](../.github/workflows/plan-execute-router.yml) · 16 tests + eval gate, all offline, no API key needed
+> Part of [**GenAI FDE demo projects**](../README.md) · run everything below from this folder (`cd plan-execute-router`) · CI: [`.github/workflows/plan-execute-router.yml`](../.github/workflows/plan-execute-router.yml) · 18 tests + eval gate, all offline, no API key needed
 
 Most steps in a coding task are easy: read a file, rename a key, run the tests. A few are hard, a
 few return something unexpected, and a few hide a design choice. Running every step on the strongest
@@ -32,8 +32,8 @@ Versions are the ones locked in `uv.lock` (December 2026).
 | Routing loop | plain Python (`pxrouter/router.py`, about 80 lines) | attempts, hand-backs, cap, three policies |
 | Approvals | **PyYAML 6** policy file (`data/approvals.yaml`) | `ask` tier for pull requests and deploys, whatever model runs the step |
 | Tracing | **OpenTelemetry SDK 1.46** + JSONL | one span per model call, approval, hand-back and stop |
-| Model (optional) | **Claude via Anthropic SDK 2.22** (`ClaudePlanner`) | Claude writes and revises the typed plan |
-| Evaluation | **pytest 9.2**, YAML thresholds | 16 tests, three-policy comparison, release gate |
+| Model (optional) | **Claude via Anthropic SDK 2.25** (`ClaudePlanner`) | Claude writes and revises the typed plan |
+| Evaluation | **pytest 9.2**, YAML thresholds | 18 tests, three-policy comparison, release gate |
 | CI | **GitHub Actions** + `astral-sh/setup-uv` | lint, tests, gate, JSON report |
 
 No agent framework: the loop is short enough that every hand-back can be explained in an interview.
@@ -56,7 +56,7 @@ uv run python -m pxrouter.run --explain t09      # every call and hand-back for 
 uv run python -m pxrouter.run --explain t12      # four hand-backs needed, three allowed: the run stops
 uv run python -m pxrouter.run --policy cheap-only --explain t09
 uv run python -m pxrouter.run --trace runs/trace.jsonl
-uv run pytest -q                                 # 16 tests (incl. data-integrity checks)
+uv run pytest -q                                 # 18 tests (incl. data-integrity checks)
 uv run python -m evals.run_evals --gate          # three-policy comparison + release gate
 ```
 
@@ -103,7 +103,7 @@ uv lock --upgrade && uv sync                     # move every dependency to its 
 
 ```bash
 export ANTHROPIC_API_KEY=...
-export PLANNER_MODEL=claude-opus-5-5   # optional
+export PLANNER_MODEL=claude-opus-5-6   # optional
 uv sync --extra llm
 uv run python -m pxrouter.run --planner claude --explain t09
 ```
@@ -132,6 +132,7 @@ All data ships in `data/` and is described in [`data/README.md`](data/README.md)
 | `pxrouter/llm.py` | `ClaudePlanner`: Claude returns the same typed objects |
 | `pxrouter/run.py` | CLI |
 | `evals/run_evals.py` | Three-policy comparison and release gate; `evals/thresholds.yaml` |
+| `tests/test_claude_adapter.py` | The Claude adapter against a fake SDK: room for thinking, text read by block type, truncated replies refused |
 
 ## Exercises
 

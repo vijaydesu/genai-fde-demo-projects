@@ -1,6 +1,6 @@
 [project]
 name = "policy-copilot"
-version = "1.1.0"
+version = "1.1.1"
 description = "Permission-aware RAG assistant with citations, abstention and an eval gate"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -15,8 +15,8 @@ dependencies = [
 [project.optional-dependencies]
 # Real models. Install with: uv sync --extra llm   (then set ANTHROPIC_API_KEY)
 llm = [
-    "anthropic>=2.22",
-    "openai>=3.73",
+    "anthropic>=2.25",
+    "openai>=3.76",
 ]
 
 [dependency-groups]

@@ -199,11 +199,15 @@ class ClaudePolicy(MockPolicy):
     def __init__(self):
         import anthropic
         self.client = anthropic.Anthropic()
-        self.model = os.getenv("LLM_MODEL", "claude-sonnet-5-5")
+        self.model = os.getenv("LLM_MODEL", "claude-sonnet-5-6")
         self.name = f"anthropic:{self.model}"
 
     def _json(self, prompt: str) -> dict:
-        msg = self.client.messages.create(model=self.model, max_tokens=800, messages=[{"role": "user", "content": prompt}])
+        # Thinking is always on for this model and counts toward max_tokens, so leave room for it.
+        msg = self.client.messages.create(model=self.model, max_tokens=8000, output_config={"effort": "medium"},
+                                          messages=[{"role": "user", "content": prompt}])
+        if msg.stop_reason in ("max_tokens", "refusal"):      # no usable answer: fail loudly, don't parse half a reply
+            raise RuntimeError(f"Claude stopped early: {msg.stop_reason}")
         text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
         m = re.search(r"\{.*\}", text, re.S)
         return json.loads(m.group(0)) if m else {}

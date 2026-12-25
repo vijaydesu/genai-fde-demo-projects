@@ -1,6 +1,6 @@
 # Project 5 · Insight Agent (agentic RAG)
 
-> Part of [**GenAI FDE demo projects**](../README.md) · run everything below from this folder (`cd insight-agent`) · CI: [`.github/workflows/insight-agent.yml`](../.github/workflows/insight-agent.yml) · 16 tests + eval gate, all offline, no API key needed
+> Part of [**GenAI FDE demo projects**](../README.md) · run everything below from this folder (`cd insight-agent`) · CI: [`.github/workflows/insight-agent.yml`](../.github/workflows/insight-agent.yml) · 18 tests + eval gate, all offline, no API key needed
 
 An agent that answers operational questions by deciding, step by step, **where** to look:
 incident reports (documents), a service dependency graph, and a customer database (SQL).
@@ -21,13 +21,13 @@ Versions are the ones locked in `uv.lock` (December 2026).
 |---|---|---|
 | Runtime and tooling | **Python 3.14** · **uv 0.14** · **ruff 0.17** | isolated, reproducible environment |
 | Agent orchestration | **LangGraph 1.3** (`StateGraph`, conditional edges, loop, recursion limit) | plan → decide → act → grade loop, answer → verify |
-| Tool protocol | **MCP Python SDK 2.3** (`MCPServer`, `Client`, stdio transport) | knowledge server with 5 tools, usable from any MCP client |
+| Tool protocol | **MCP Python SDK 2.4** (`MCPServer`, `Client`, stdio transport) | knowledge server with 5 tools, usable from any MCP client |
 | Document retrieval | **BM25 + TF-IDF vectors (NumPy 2.5)** fused with **reciprocal rank fusion** | hybrid search over incident reports, architecture docs, runbooks |
 | Graph retrieval | **GraphRAG-lite**: entity/relation graph (JSON) + breadth-first traversal | "who depends on this service", transitively |
 | Structured retrieval | **SQLite**, read-only URI mode + `set_authorizer` | text-to-SQL over customers, with writes and other tables refused |
 | Typed contracts | **Pydantic 2.14** (`Plan`, `ToolCall`) | planner and tool-choice outputs validated before use |
-| Model (optional) | **Claude via Anthropic SDK 2.22** (`ClaudePolicy`) | real planning and answer writing when `ANTHROPIC_API_KEY` is set |
-| Evaluation | **pytest 9.2**, YAML question set, naive-vs-agent comparison | 16 tests + a release gate |
+| Model (optional) | **Claude via Anthropic SDK 2.25** (`ClaudePolicy`) | real planning and answer writing when `ANTHROPIC_API_KEY` is set |
+| Evaluation | **pytest 9.2**, YAML question set, naive-vs-agent comparison | 18 tests + a release gate |
 | CI | **GitHub Actions** + `astral-sh/setup-uv` | tests, gate, end-to-end run over a real MCP stdio connection |
 
 ## Topics covered
@@ -48,7 +48,7 @@ Versions are the ones locked in `uv.lock` (December 2026).
 uv sync                     # own .venv, Python 3.14, locked deps
 uv run python -m insight_agent.run --demo                    # 5 questions, naive vs agentic, over MCP stdio
 uv run python -m insight_agent.run "Which customers were affected by INC-301?"   # with full trace
-uv run pytest -q                                             # 16 tests (incl. data-integrity checks)
+uv run pytest -q                                             # 18 tests (incl. data-integrity checks)
 uv run python -m evals.run_evals --gate                      # 12 questions, both systems
 ```
 
@@ -89,6 +89,7 @@ All data ships in `data/` and is described in [`data/README.md`](data/README.md)
 | `insight_agent/naive.py` | One-shot RAG baseline |
 | `evals/questions.yaml` | 12 questions from 1 to 6 hops, plus abstain and refuse cases |
 | `data/` | 3 incident reports, architecture doc, runbook, dependency graph, 12 customers |
+| `tests/test_claude_adapter.py` | The Claude adapter against a fake SDK: room for thinking, text read by block type, truncated replies refused |
 
 ## Exercises
 

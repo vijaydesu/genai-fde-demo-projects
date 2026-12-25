@@ -1,6 +1,6 @@
 [project]
 name = "agent-passport-gateway"
-version = "1.0.0"
+version = "1.1.0"
 description = "One gateway for every agent call: signed identity, dollar budgets, session-aware guardrails and policy as code"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -16,7 +16,7 @@ dependencies = [
 [project.optional-dependencies]
 # Real guardrail model. Install with: uv sync --extra llm   (then set ANTHROPIC_API_KEY)
 llm = [
-    "anthropic>=2.22",
+    "anthropic>=2.25",
 ]
 
 [dependency-groups]

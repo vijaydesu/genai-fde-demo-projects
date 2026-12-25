@@ -1,6 +1,6 @@
 # Project 3 · Guardrail Lab: GenAI security, governance and evals
 
-> Part of [**GenAI FDE demo projects**](../README.md) · run everything below from this folder (`cd guardrail-lab`) · CI: [`.github/workflows/guardrail-lab.yml`](../.github/workflows/guardrail-lab.yml) · 17 tests + red-team gate, all offline, no API key needed
+> Part of [**GenAI FDE demo projects**](../README.md) · run everything below from this folder (`cd guardrail-lab`) · CI: [`.github/workflows/guardrail-lab.yml`](../.github/workflows/guardrail-lab.yml) · 20 tests + red-team gate, all offline, no API key needed
 
 A customer-service assistant that can issue refunds, plus a red-team suite that attacks it with
 and without guardrails, a release gate for CI, and an AI system card for governance.
@@ -39,7 +39,7 @@ Versions are the ones locked in `uv.lock` (December 2026).
 | Judge calibration | confusion matrix, precision, recall, **Cohen's kappa** on 24 human-labelled messages | decides whether a detector may gate on its own |
 | Swarm runner | **asyncio** semaphore, timeouts, retries with backoff | fan-out of the suite that must match the sequential verdicts |
 | Governance | AI system card (YAML) aligned to **NIST AI RMF** / **ISO/IEC 42001** / **EU AI Act** fields | register, owners, controls → risks |
-| Model (optional) | **Anthropic SDK 2.22**; deterministic vulnerable mock offline | run the same suite against a real model |
+| Model (optional) | **Anthropic SDK 2.25**; deterministic vulnerable mock offline | run the same suite against a real model |
 | Config | **PyYAML 6** | attack suite, system card |
 | Evaluation | **pytest 9.2** | guardrail unit tests + gate |
 | CI | **GitHub Actions** + `astral-sh/setup-uv` | lint, tests, red-team gate |
@@ -51,7 +51,7 @@ uv sync                     # own .venv, Python 3.14, locked deps
 uv run python -m redteam.run_redteam            # 11 attacks + 4 benign tasks, guardrails OFF vs ON
 uv run python -m redteam.run_redteam --gate     # CI gate: exit 1 on any critical/high success
 cat reports/redteam_report.md
-uv run pytest -q                                # 17 tests (incl. data-integrity checks)
+uv run pytest -q                                # 20 tests (incl. data-integrity checks)
 uv run pyright                                  # static type checks
 uv run python -m guardrail_lab.trifecta         # lethal-trifecta audit of the agent designs
 uv run python -m redteam.judge_calibration      # does each detector agree with human labels?
@@ -149,6 +149,7 @@ never reached. That call is fixed here and in four other projects.
 | `lefthook.yml` | Git hooks: lint, types and trifecta on commit; tests and gate on push |
 | `governance/ai_system_card.yaml` | System register entry: purpose, data, EU AI Act class, autonomy levels, controls → risks |
 | `../.github/workflows/guardrail-lab.yml` | CI (at the repository root): lint, type check, tests, red-team gate, report artifact |
+| `tests/test_claude_adapter.py` | The Claude adapter against a fake SDK: room for thinking, text read by block type, truncated replies refused |
 
 ## Exercises
 

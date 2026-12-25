@@ -1,6 +1,6 @@
 # Project 4 · Commerce Concierge (ecommerce)
 
-> Part of [**GenAI FDE demo projects**](../README.md) · run everything below from this folder (`cd commerce-concierge`) · CI: [`.github/workflows/commerce-concierge.yml`](../.github/workflows/commerce-concierge.yml) · 21 tests + eval gate, all offline, no API key needed
+> Part of [**GenAI FDE demo projects**](../README.md) · run everything below from this folder (`cd commerce-concierge`) · CI: [`.github/workflows/commerce-concierge.yml`](../.github/workflows/commerce-concierge.yml) · 23 tests + eval gate, all offline, no API key needed
 
 A multi-agent shopping assistant for an online store. A supervisor routes each message with a
 **typed decision**, then sends a **signed message** to one specialist agent: catalog, cart,
@@ -36,7 +36,7 @@ Versions are the ones locked in `uv.lock` (December 2026).
 | Memory | session + long-term preferences with a write guard | no secrets or instructions stored |
 | Decision cascade | small decision model first, larger model below a confidence threshold, a person for `unclear`; ECE and Brier calibration, threshold sweep | most decisions at about 1/100 of the cost, hard ones escalated |
 | Autonomy | watcher loop for back-in-stock alerts; refund limits from policy | proactive but bounded |
-| Model (optional) | **Anthropic SDK 2.22**; rule-based mock offline | real routing and replies with a key |
+| Model (optional) | **Anthropic SDK 2.25**; rule-based mock offline | real routing and replies with a key |
 | Evaluation | **pytest 9.2**, 15 multi-turn YAML cases, 24 labelled routing messages | eval gate in CI (routing, policy, cascade accuracy and cost) |
 | CI | **GitHub Actions** + `astral-sh/setup-uv` | lint, tests, gate |
 
@@ -46,7 +46,7 @@ Versions are the ones locked in `uv.lock` (December 2026).
 uv sync                     # own .venv, Python 3.14, locked deps
 uv run python -m concierge --demo            # scripted 8-turn conversation + a restock event
 uv run python -m concierge                   # chat yourself (customer C-100); type quit to exit
-uv run pytest -q                             # 21 tests (incl. data-integrity checks)
+uv run pytest -q                             # 23 tests (incl. data-integrity checks)
 uv run python -m evals.run_evals --gate      # 15 multi-turn cases (5 policy) + the decision-cascade sweep
 ```
 
@@ -86,6 +86,7 @@ All data ships in `data/` and is described in [`data/README.md`](data/README.md)
 | `evals/conversations.yaml` | 15 multi-turn cases with expectations; policy cases block release |
 | `evals/cascade.yaml` | Cascade operating threshold, sweep, illustrative unit costs and gate |
 | `data/` | 12 products, 6 orders, returns policy, 24 labelled routing messages |
+| `tests/test_claude_adapter.py` | The Claude adapter against a fake SDK: room for thinking, text read by block type, truncated replies refused |
 
 ## Business rules
 

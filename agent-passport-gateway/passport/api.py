@@ -1,7 +1,7 @@
 """HTTP front for the gateway, so an agent harness only changes its base URL.
 
     uv run uvicorn passport.api:app --reload
-    POST /v1/passports   {"agent": "coder"}      header X-Admin-Key   -> {"token": ...}
+    POST /v1/passports   {"agent": "coder", "purpose": "..."}      header X-Admin-Key   -> {"token": ...}
     POST /v1/call        {"kind": "model", "text": "..."}   header Authorization: Bearer <token>
 
 In production the orchestrator, not the agent, asks for passports, and the admin key comes from
@@ -28,6 +28,7 @@ class PassportRequest(BaseModel):
     agent: str
     ttl_s: int = 900
     tools: list[str] | None = None
+    purpose: str = ""
 
 
 @app.post("/v1/passports")
@@ -35,7 +36,7 @@ def mint(req: PassportRequest, x_admin_key: str = Header(default="")) -> dict:
     if not secrets.compare_digest(x_admin_key, ADMIN_KEY):
         raise HTTPException(status_code=401, detail="admin key required")
     try:
-        return {"token": gateway.issuer.mint(req.agent, req.ttl_s, req.tools)}
+        return {"token": gateway.issuer.mint(req.agent, req.ttl_s, req.tools, purpose=req.purpose)}
     except IdentityError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
 

@@ -17,12 +17,15 @@ class AnthropicLLM:
     def __init__(self):
         import anthropic
         self.client = anthropic.Anthropic()
-        self.model = os.getenv("LLM_MODEL", "claude-sonnet-5-5")
+        self.model = os.getenv("LLM_MODEL", "claude-sonnet-5-6")
         self.name = f"anthropic:{self.model}"
 
     def complete(self, system: str, prompt: str) -> str:
-        msg = self.client.messages.create(model=self.model, max_tokens=800, system=system,
+        # Thinking is always on for this model and counts toward max_tokens, so leave room for it.
+        msg = self.client.messages.create(model=self.model, max_tokens=8000, output_config={"effort": "medium"}, system=system,
                                           messages=[{"role": "user", "content": prompt}])
+        if msg.stop_reason in ("max_tokens", "refusal"):      # no usable answer: fail loudly, don't parse half a reply
+            raise RuntimeError(f"Claude stopped early: {msg.stop_reason}")
         return "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
 
 

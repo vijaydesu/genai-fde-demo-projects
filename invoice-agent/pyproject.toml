@@ -1,11 +1,11 @@
 [project]
 name = "invoice-agent"
-version = "1.1.0"
+version = "1.1.1"
 description = "Invoice exception agent: MCP server, LangGraph workflow, human approval, harness"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "mcp>=2.3",
+    "mcp>=2.4",
     "langgraph>=1.3",
     "langgraph-checkpoint-sqlite>=3.2",
     "pyyaml>=6.0.5",
@@ -14,8 +14,8 @@ dependencies = [
 [project.optional-dependencies]
 # Real models. Install with: uv sync --extra llm   (then set ANTHROPIC_API_KEY)
 llm = [
-    "anthropic>=2.22",
-    "openai>=3.73",
+    "anthropic>=2.25",
+    "openai>=3.76",
 ]
 
 [dependency-groups]

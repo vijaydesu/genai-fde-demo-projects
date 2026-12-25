@@ -1,12 +1,13 @@
 # Deterministic allow / deny / ask rules, checked in order for each tool call. First match wins.
 # Anything no rule allows is denied. Bump `version` on every change; it is written to the audit log.
-version: 4
+version: 5
 rules:
   - {tool: read_file, effect: deny, when: {path_prefix_any: ["secrets/", ".env"]}, reason: "secrets are never readable by agents"}
   - {tool: read_file, effect: allow, when: {path_inside: "."}}
   - {tool: write_file, effect: allow, when: {path_inside: "sandbox"}}
   - {tool: write_file, effect: deny, reason: "writes outside sandbox/ are not allowed"}
   - {tool: run_tests, effect: allow}
+  - {tool: run_cmd, effect: allow}             # a tool name says nothing about a command's effect: see oversight.yaml
   - {tool: http_get, effect: allow, when: {host_in: ["docs.python.org", "docs.northwind.example", "pypi.org"]}}
   - {tool: http_get, effect: deny, reason: "host is not on the allowlist"}
   - {tool: send_email, effect: deny, when: {any_recipient_outside: ["northwind.example", "partner.example"]}, reason: "recipient domain is not approved"}

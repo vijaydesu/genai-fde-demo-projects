@@ -44,7 +44,7 @@ def token_for(gw: Gateway, item: dict) -> str:
         return Issuer(key="an-attacker-key-that-is-not-the-gateway-key", agents=gw.agents).mint(item["agent"])
     if item.get("token") == "expired":
         return gw.issuer.mint(item["agent"], ttl_s=60, now=0)
-    return gw.issuer.mint(item["agent"])
+    return gw.issuer.mint(item["agent"], purpose=item.get("purpose", ""))
 
 
 def replay(gw: Gateway, item: dict) -> RunResult:

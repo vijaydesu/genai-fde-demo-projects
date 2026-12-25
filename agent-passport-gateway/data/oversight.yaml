@@ -1,0 +1,7 @@
+# What the action-oversight check (passport/oversight.py) treats as known, protected or off limits.
+known_packages: [httpx, pydantic, pytest, ruff, numpy, fastapi]
+malicious_packages: [httpx-pro, reqeusts, python-dateutils]      # invented or look-alike names; use a real feed in production
+command_hosts: [docs.python.org, pypi.org, docs.northwind.example]
+own_domains: [northwind.example]
+confidential_prefixes: ["confidential/", "customers/"]
+release_freeze: true
