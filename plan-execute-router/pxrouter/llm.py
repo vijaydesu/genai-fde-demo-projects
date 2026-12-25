@@ -5,7 +5,7 @@
 
 The executor and the checks stay simulated, so this shows how a real planner's plans and
 revisions differ from the offline rules. A plan that fails validation raises instead of running.
-Not exercised by the offline tests (no key in CI).
+The offline tests drive it with a fake SDK (no key in CI).
 """
 from __future__ import annotations
 
@@ -35,11 +35,14 @@ class ClaudePlanner:
         import anthropic
 
         self.client = anthropic.Anthropic()
-        self.model = model or os.getenv("PLANNER_MODEL", "claude-opus-5-5")
+        self.model = model or os.getenv("PLANNER_MODEL", "claude-opus-5-6")
 
     def _ask(self, system: str, content: str) -> str:
-        resp = self.client.messages.create(model=self.model, max_tokens=1200, system=system,
+        # Thinking is always on for this model and counts toward max_tokens, so leave room for it.
+        resp = self.client.messages.create(model=self.model, max_tokens=16000, output_config={"effort": "medium"}, system=system,
                                            messages=[{"role": "user", "content": content}])
+        if resp.stop_reason in ("max_tokens", "refusal"):      # no usable answer: fail loudly, don't parse half a reply
+            raise RuntimeError(f"Claude stopped early: {resp.stop_reason}")
         return "".join(b.text for b in resp.content if b.type == "text").strip().removeprefix("```json").removesuffix("```")
 
     def plan(self, task: Task) -> Plan:

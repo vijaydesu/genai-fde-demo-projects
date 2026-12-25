@@ -1,6 +1,6 @@
 # Project 7 · Memory Controller (learned agent memory)
 
-> Part of [**GenAI FDE demo projects**](../README.md) · run everything below from this folder (`cd memory-controller`) · CI: [`.github/workflows/memory-controller.yml`](../.github/workflows/memory-controller.yml) · 22 tests + eval gate, all offline, no API key needed
+> Part of [**GenAI FDE demo projects**](../README.md) · run everything below from this folder (`cd memory-controller`) · CI: [`.github/workflows/memory-controller.yml`](../.github/workflows/memory-controller.yml) · 24 tests + eval gate, all offline, no API key needed
 
 An agent with memory has to decide, before every model call, what memory to use: look something
 up, look it up with a reworded query, reuse a run that already solved this kind of task, clean up
@@ -38,8 +38,8 @@ Versions are the ones locked in `uv.lock` (December 2026).
 | Controller | **UCB1 contextual bandit** in plain Python | score table per state and action |
 | Typed contracts | **Pydantic 2.14** (`Task`, `Write`) | workload schema with `extra="forbid"` |
 | Evidence-linked memory | **SQLite** insights → compilations → spans, three plain-Python checks | `memctl/evidence.py`: conflict, failed-run origin, missing detail; descend to evidence |
-| Model (optional) | **Claude via Anthropic SDK 2.22** (`ClaudeAgent`) | does the tasks for real when `ANTHROPIC_API_KEY` is set |
-| Evaluation | **pytest 9.2**, YAML thresholds | 22 tests, three-policy comparison, gain/regression report, release gate |
+| Model (optional) | **Claude via Anthropic SDK 2.25** (`ClaudeAgent`) | does the tasks for real when `ANTHROPIC_API_KEY` is set |
+| Evaluation | **pytest 9.2**, YAML thresholds | 24 tests, three-policy comparison, gain/regression report, release gate |
 | CI | **GitHub Actions** + `astral-sh/setup-uv` | lint, tests, gate, JSON report |
 
 ## Topics covered
@@ -62,7 +62,7 @@ uv run python -m memctl.run                           # controller, 6 passes, mo
 uv run python -m memctl.run --policy fixed-top3 --passes 1
 uv run python -m memctl.run --trace runs/trace.jsonl --table   # every decision as JSONL + the learned score table
 uv run python -m memctl.evidence                      # evidence-linked memory: none vs insights only vs trace-linked
-uv run pytest -q                                      # 22 tests (incl. data-integrity checks)
+uv run pytest -q                                      # 24 tests (incl. data-integrity checks)
 uv run python -m evals.run_evals --gate               # both comparisons + release gate
 ```
 
@@ -142,7 +142,7 @@ uv lock --upgrade && uv sync                     # move every dependency to its 
 
 ```bash
 export ANTHROPIC_API_KEY=...
-export LLM_MODEL=claude-sonnet-5-5   # optional
+export LLM_MODEL=claude-sonnet-5-6   # optional
 uv sync --extra llm
 uv run python -m memctl.run --agent claude --passes 3 --trace runs/claude.jsonl
 ```
@@ -170,6 +170,7 @@ All data ships in `data/` and is described in [`data/README.md`](data/README.md)
 | `memctl/evidence.py` | Evidence-linked memory: three-layer store, checks, descent, three-policy comparison with gain and regression |
 | `data/ops_tasks.jsonl`, `data/insights.jsonl`, `data/trace_runs.jsonl`, `data/tools.yaml` | 12 ops tasks, 12 linked insights, 12 past runs with spans, tool argument catalog |
 | `evals/run_evals.py` | Both three-policy comparisons and the release gate; `evals/thresholds.yaml` |
+| `tests/test_claude_adapter.py` | The Claude adapter against a fake SDK: room for thinking, text read by block type, truncated replies refused |
 
 ## Exercises
 

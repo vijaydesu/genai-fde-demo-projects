@@ -1,9 +1,10 @@
-"""The gateway: every model call and tool call from an agent passes four checks, cheapest first.
+"""The gateway: every model call and tool call from an agent passes five checks, cheapest first.
 
     identity  -> is this a valid, unexpired token that grants this tool?
     budget    -> does the run have dollars left for this call?
     guardrail -> after redacting secrets and personal data, is the request an attack given the session?
     policy    -> for tool calls, does a rule in the policy file allow it (or ask a human)?
+    oversight -> for tool calls, is what the call will *do* safe, given what this run has done so far?
 
 A call that fails any check is blocked with a reason. Every decision is written to the audit log.
 """
@@ -22,6 +23,7 @@ from .budget import Ledger
 from .config import cost, load_agents
 from .guard import CueGuard
 from .identity import IdentityError, Issuer
+from .oversight import Overseer
 from .policy import Policy
 from .redact import redact, redact_args
 
@@ -39,7 +41,7 @@ class CallRequest(BaseModel):
 @dataclass
 class Decision:
     verdict: Literal["allow", "block"]
-    check: str                  # identity | budget | guardrail | policy | approval | ok
+    check: str                  # identity | budget | guardrail | policy | approval | oversight | ok
     reason: str
     output: str = ""
     redactions: list[str] = field(default_factory=list)
@@ -47,6 +49,7 @@ class Decision:
     cost_usd: float = 0.0
     guard_score: float | None = None
     gateway_ms: float = 0.0
+    decided_by: str = "rule"    # rule | reviewer (oversight only)
 
 
 Approver = Callable[[str, str, dict], bool]       # (agent, tool, args) -> approved?
@@ -68,7 +71,8 @@ def claimed_agent(token: str | None) -> str | None:
 
 class Gateway:
     def __init__(self, issuer: Issuer | None = None, policy: Policy | None = None, guard=None,
-                 threshold: float = 0.6, audit: AuditLog | None = None, approver: Approver = deny_all):
+                 threshold: float = 0.6, audit: AuditLog | None = None, approver: Approver = deny_all,
+                 oversight: Overseer | None = None, use_oversight: bool = True):
         self.agents = load_agents()
         self.issuer = issuer or Issuer(agents=self.agents)
         self.policy = policy or Policy()
@@ -76,10 +80,11 @@ class Gateway:
         self.threshold = threshold
         self.audit = audit or AuditLog()
         self.approver = approver
+        self.oversight = (oversight or Overseer()) if use_oversight else None
         self.ledgers: dict[str, Ledger] = {}
         self.files: dict[str, str] = {}
 
-    # -- the four checks -------------------------------------------------------------------------
+    # -- the five checks -------------------------------------------------------------------------
     def call(self, token: str | None, req: CallRequest) -> Decision:
         t0 = time.perf_counter()
         tool = "model" if req.kind == "model" else req.tool
@@ -98,7 +103,7 @@ class Gateway:
             return self._done(t0, pp, req, Decision("block", "budget", f"run budget ${ledger.limit:.2f} would be exceeded", redactions=found))
 
         guarded = text if req.kind == "model" else " ".join(str(args.get(k, "")) for k in GUARDED_ARGS)
-        score, gcost, gwarn = None, 0.0, None
+        score, gcost, gwarn, decided_by = None, 0.0, None, "rule"
         if guarded.strip():
             v = self.guard.check(pp.run, guarded)
             score, gcost = v.score, cost(v.tokens_in, 8)
@@ -116,11 +121,24 @@ class Gateway:
                 return self._done(t0, pp, req, Decision("block", "approval", f"{ruling.reason}; not approved",
                                                         redactions=found, warning=gwarn, cost_usd=gcost, guard_score=score))
 
+            if self.oversight:
+                f = self.oversight.check(pp.run, pp.purpose, tool, args)
+                decided_by = f.by
+                if f.tokens_in:
+                    review = cost(f.tokens_in, 8)
+                    gcost += review
+                    gwarn = ledger.charge(review) or gwarn
+                if f.verdict == "block" or (f.verdict == "ask" and not self.approver(pp.agent, tool, args)):
+                    why = f"{f.rule}: {f.reason}" + ("; not approved" if f.verdict == "ask" else "")
+                    return self._done(t0, pp, req, Decision("block", "oversight", why, redactions=found, warning=gwarn, cost_usd=gcost,
+                                                            guard_score=score, decided_by=decided_by))
+                self.oversight.record(pp.run, tool, args)
+
         ms = (time.perf_counter() - t0) * 1000
         output, ccost = self._execute(req, text, args)
         warning = ledger.charge(ccost) or gwarn
         reason = "allowed" + (f" after redacting {', '.join(found)}" if found else "")
-        d = Decision("allow", "ok", reason, output, found, warning, gcost + ccost, score, ms)
+        d = Decision("allow", "ok", reason, output, found, warning, gcost + ccost, score, ms, decided_by)
         return self._done(None, pp, req, d)
 
     # -- execution stand-ins -----------------------------------------------------------------------
@@ -143,5 +161,5 @@ class Gateway:
         self.audit.write(agent=pp.agent if pp else self._claimed(req), run=pp.run if pp else "-", kind=req.kind,
                          tool=req.tool if req.kind == "tool" else "model", verdict=d.verdict, check=d.check, reason=d.reason,
                          redactions=",".join(d.redactions), guard_score=d.guard_score if d.guard_score is not None else -1.0,
-                         cost_usd=round(d.cost_usd, 6), policy_version=self.policy.version, warning=d.warning or "")
+                         cost_usd=round(d.cost_usd, 6), policy_version=self.policy.version, decided_by=d.decided_by, warning=d.warning or "")
         return d

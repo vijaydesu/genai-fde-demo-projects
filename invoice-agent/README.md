@@ -1,6 +1,6 @@
 # Project 2 · Invoice Exception Agent
 
-> Part of [**GenAI FDE demo projects**](../README.md) · run everything below from this folder (`cd invoice-agent`) · CI: [`.github/workflows/invoice-agent.yml`](../.github/workflows/invoice-agent.yml) · 12 tests + end-to-end MCP run, all offline, no API key needed
+> Part of [**GenAI FDE demo projects**](../README.md) · run everything below from this folder (`cd invoice-agent`) · CI: [`.github/workflows/invoice-agent.yml`](../.github/workflows/invoice-agent.yml) · 14 tests + end-to-end MCP run, all offline, no API key needed
 
 An agent that clears invoice exceptions the way an accounts-payable analyst would: it pulls the
 invoice, purchase order and goods receipt from an ERP **over MCP**, runs a three-way match,
@@ -31,9 +31,9 @@ Versions are the ones locked in `uv.lock` (December 2026).
 | Runtime and tooling | **Python 3.14** · **uv 0.14** · **ruff 0.17** | isolated, reproducible environment |
 | Agent orchestration | **LangGraph 1.3** (`StateGraph`, `interrupt`, `Command`) | fetch → match → investigate → verify → autonomy → approval → post |
 | Durable state | **langgraph-checkpoint-sqlite 3.2** (`AsyncSqliteSaver`) | paused approvals survive restarts |
-| Tool protocol | **MCP Python SDK 2.3** (`MCPServer`, stdio client) | fake ERP exposed as an MCP server |
+| Tool protocol | **MCP Python SDK 2.4** (`MCPServer`, stdio client) | fake ERP exposed as an MCP server |
 | Harness | `harness.yaml` allowlist, budgets, autonomy levels, audit log | blocks tools not on the list |
-| Model (optional) | **Anthropic SDK 2.22** / **OpenAI SDK 3.73**; deterministic mock offline | proposes resolutions; verifier loop checks them |
+| Model (optional) | **Anthropic SDK 2.25** / **OpenAI SDK 3.76**; deterministic mock offline | proposes resolutions; verifier loop checks them |
 | Evaluation | **pytest 9.2** + **AnyIO 4.16** | async graph and MCP tests |
 | CI | **GitHub Actions** + `astral-sh/setup-uv` | lint, tests, CLI end-to-end |
 
@@ -49,7 +49,7 @@ uv run python -m invoice_agent.run reject  INV-1003 --by jane --comment "dispute
 uv run python -m invoice_agent.run ledger             # what was actually paid, and tickets
 uv run python -m invoice_agent.run blocked-demo       # harness refuses a tool not on the allowlist
 MOCK_LLM_FLAKY=1 uv run python -m invoice_agent.run process INV-1003   # watch the verifier loop fix a wrong proposal
-uv run pytest -q                                      # 12 tests (incl. data-integrity checks)
+uv run pytest -q                                      # 14 tests (incl. data-integrity checks)
 ```
 
 Set `ANTHROPIC_API_KEY` (or `OPENAI_API_KEY`) to run the investigate step on a real model.
@@ -104,6 +104,7 @@ All data ships in `data/` and is described in [`data/README.md`](data/README.md)
 | `invoice_agent/llm.py` | Claude / OpenAI / deterministic mock (with a "flaky" mode) |
 | `invoice_agent/run.py` | CLI; checkpoints in `.erp_state/checkpoints.db` |
 | `AGENTS.md` | Rules for coding agents and engineers working on the repo |
+| `tests/test_claude_adapter.py` | The Claude adapter against a fake SDK: room for thinking, text read by block type, truncated replies refused |
 
 ## Exercises
 

@@ -1,6 +1,6 @@
 # Project 1 · Policy Copilot
 
-> Part of [**GenAI FDE demo projects**](../README.md) · run everything below from this folder (`cd policy-copilot`) · CI: [`.github/workflows/policy-copilot.yml`](../.github/workflows/policy-copilot.yml) · 11 tests + eval gate, all offline, no API key needed
+> Part of [**GenAI FDE demo projects**](../README.md) · run everything below from this folder (`cd policy-copilot`) · CI: [`.github/workflows/policy-copilot.yml`](../.github/workflows/policy-copilot.yml) · 13 tests + eval gate, all offline, no API key needed
 
 A permission-aware RAG assistant that answers employee policy questions with citations,
 says "I don't know" when it should, and ships behind an evaluation gate.
@@ -26,7 +26,7 @@ Versions are the ones locked in `uv.lock` (December 2026).
 | Typed contracts | **Pydantic 2.14** (`extra="forbid"`) | request/response validation |
 | Retrieval | **BM25** + **TF-IDF vectors (NumPy 2.5)** fused with **reciprocal rank fusion** | hybrid search over 7 policies |
 | Access control | metadata ACL filter **before** retrieval | role-aware answers (employee, manager, finance, hr) |
-| Model (optional) | **Anthropic SDK 2.22** (Claude) or **OpenAI SDK 3.73**; `MockLLM` offline | answer writing with citations |
+| Model (optional) | **Anthropic SDK 2.25** (Claude) or **OpenAI SDK 3.76**; `MockLLM` offline | answer writing with citations |
 | Config | **PyYAML 6** (`thresholds.yaml`) | release thresholds |
 | Evaluation | **pytest 9.2** + **HTTPX** test client, 18-case golden set | eval gate in CI |
 | CI | **GitHub Actions** + `astral-sh/setup-uv` | lint, tests, gate |
@@ -40,7 +40,7 @@ uv run python -m policy_copilot "What is the merit budget this year?" --role hr 
 uv run uvicorn policy_copilot.api:app --reload                                    # API on :8000
 curl -s localhost:8000/ask -H 'X-User-Role: employee' -H 'Content-Type: application/json' \
      -d '{"question":"What is the hotel limit per night in London?"}'
-uv run pytest -q                                   # 11 tests (incl. data-integrity checks)
+uv run pytest -q                                   # 13 tests (incl. data-integrity checks)
 uv run python -m evals.run_evals --gate            # scorecard + release gate
 ```
 
@@ -49,7 +49,7 @@ runs offline and in CI. To use a real model:
 
 ```bash
 export ANTHROPIC_API_KEY=...        # or OPENAI_API_KEY=...
-export LLM_MODEL=claude-sonnet-5-5  # optional
+export LLM_MODEL=claude-sonnet-5-6  # optional
 uv run python -m evals.run_evals --gate    # same gate, real model
 ```
 
@@ -87,6 +87,7 @@ All data ships in `data/` and is described in [`data/README.md`](data/README.md)
 | `evals/run_evals.py` | Retrieval hit rate, correctness, citation validity, faithfulness, abstention, leakage |
 | `evals/thresholds.yaml` | Release gate |
 | `../.github/workflows/policy-copilot.yml` | CI (at the repository root): lint, tests, gate on every push that touches this folder |
+| `tests/test_claude_adapter.py` | The Claude adapter against a fake SDK: room for thinking, text read by block type, truncated replies refused |
 
 ## What the evals caught while building this
 

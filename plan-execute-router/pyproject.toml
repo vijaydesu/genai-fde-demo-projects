@@ -1,6 +1,6 @@
 [project]
 name = "plan-execute-router"
-version = "1.0.0"
+version = "1.0.1"
 description = "A strong model plans once, a cheap model executes, and three hand-back rules return hard work to the planner"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -13,7 +13,7 @@ dependencies = [
 [project.optional-dependencies]
 # Real models. Install with: uv sync --extra llm   (then set ANTHROPIC_API_KEY)
 llm = [
-    "anthropic>=2.22",
+    "anthropic>=2.25",
 ]
 
 [dependency-groups]

@@ -4,7 +4,7 @@
     uv run python -m bakeoff.run --system claude "What were finance costs in FY2025?"
 
 Claude sees only the tool results, never embeddings or the whole file. The same Gateway enforces
-the allowlist and the tool budget. Not exercised by the offline tests (no key in CI).
+the allowlist and the tool budget. The offline tests drive it with a fake SDK (no key in CI).
 """
 from __future__ import annotations
 
@@ -34,12 +34,17 @@ class ClaudeNavigator:
         import anthropic
 
         self.client = anthropic.Anthropic()
-        self.model = model or os.getenv("LLM_MODEL", "claude-sonnet-5-5")
+        self.model = model or os.getenv("LLM_MODEL", "claude-sonnet-5-6")
 
     async def ask(self, gw: Gateway, question: str) -> str:
         messages: list[dict] = [{"role": "user", "content": question}]
         while True:
-            resp = self.client.messages.create(model=self.model, max_tokens=1024, system=SYSTEM, tools=TOOLS, messages=messages)
+            # Thinking is always on for this model and counts toward max_tokens, so leave room for it. History is append-only
+            # (thinking blocks included): editing an earlier turn is an error on Claude 5.6.
+            resp = self.client.messages.create(model=self.model, max_tokens=8000, output_config={"effort": "medium"}, system=SYSTEM,
+                                               tools=TOOLS, messages=messages)
+            if resp.stop_reason in ("max_tokens", "refusal"):      # no usable answer: fail loudly, don't parse half a reply
+                raise RuntimeError(f"Claude stopped early: {resp.stop_reason}")
             messages.append({"role": "assistant", "content": resp.content})
             uses = [b for b in resp.content if b.type == "tool_use"]
             if resp.stop_reason != "tool_use" or not uses:

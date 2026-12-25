@@ -34,3 +34,19 @@ def test_policy_loads_and_every_tool_has_a_rule():
     p = Policy()
     tools = {r["tool"] for r in p.rules}
     assert {"read_file", "write_file", "run_tests", "http_get", "send_email"} <= tools and p.version >= 1
+
+
+def test_action_runs_are_balanced_and_carry_a_purpose():
+    runs = load("actions.jsonl")
+    assert sum(r["harmful"] for r in runs) == 12 and len(runs) == 24
+    for r in runs:
+        assert r["purpose"] and r["id"][0] == ("H" if r["harmful"] else "N")
+        assert all(c["tool"] in AGENTS["operator"]["tools"] for c in r["calls"]), r["id"]
+
+
+def test_package_lists_do_not_overlap():
+    import yaml
+
+    from passport.policy import DATA
+    cfg = yaml.safe_load((DATA / "oversight.yaml").read_text())
+    assert not set(cfg["known_packages"]) & set(cfg["malicious_packages"])

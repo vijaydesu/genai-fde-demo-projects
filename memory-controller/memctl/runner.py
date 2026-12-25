@@ -18,7 +18,7 @@ from .text import expand, terms
 
 TOP_K = 3
 TOKEN_PENALTY = 0.5        # reward = success - TOKEN_PENALTY * extra_tokens / 1000
-PRICE_PER_MTOK = 4.00      # USD per million input tokens (Claude Opus 5.5 list price, Nov 2026)
+PRICE_PER_MTOK = 4.00      # USD per million input tokens (Claude Opus 5.6 list price, Dec 2026)
 # Memory operations that need a small model call of their own (rewrite the query, consolidate entries).
 OP_TOKENS = {"skip": 0, "retrieve": 0, "requery": 40, "reuse": 0, "merge": 120}
 

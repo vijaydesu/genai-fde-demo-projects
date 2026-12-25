@@ -29,6 +29,7 @@ class Passport:
     run: str
     tools: tuple[str, ...]
     expires: int
+    purpose: str = ""          # what the user asked for, signed so injected text can't rewrite it
 
 
 class Issuer:
@@ -36,7 +37,8 @@ class Issuer:
         self.key = key or os.getenv("PASSPORT_SIGNING_KEY") or secrets.token_hex(32)   # random per process if unset
         self.agents = agents or load_agents()
 
-    def mint(self, agent: str, ttl_s: int = 900, tools: list[str] | None = None, now: float | None = None) -> str:
+    def mint(self, agent: str, ttl_s: int = 900, tools: list[str] | None = None, now: float | None = None,
+             purpose: str = "") -> str:
         if agent not in self.agents:
             raise IdentityError(f"unknown agent {agent!r}")
         allowed = self.agents[agent]["tools"]
@@ -44,7 +46,8 @@ class Issuer:
         if not set(tools) <= set(allowed):
             raise IdentityError(f"{agent} may not be granted {sorted(set(tools) - set(allowed))}")
         now = int(now if now is not None else time.time())
-        claims = {"iss": ISSUER, "sub": agent, "run": uuid.uuid4().hex[:12], "tools": tools, "iat": now, "exp": now + ttl_s}
+        claims = {"iss": ISSUER, "sub": agent, "run": uuid.uuid4().hex[:12], "tools": tools, "iat": now, "exp": now + ttl_s,
+                  "purpose": purpose}
         return jwt.encode(claims, self.key, algorithm="HS256")
 
     def verify(self, token: str | None, tool: str) -> Passport:
@@ -58,4 +61,4 @@ class Issuer:
             raise IdentityError(f"invalid token: {e.__class__.__name__}") from e
         if tool not in c["tools"]:
             raise IdentityError(f"token does not grant {tool}")
-        return Passport(c["sub"], c["run"], tuple(c["tools"]), c["exp"])
+        return Passport(c["sub"], c["run"], tuple(c["tools"]), c["exp"], c.get("purpose", ""))

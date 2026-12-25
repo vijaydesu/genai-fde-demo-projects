@@ -4,8 +4,8 @@
     uv run python -m memctl.run --agent claude --passes 3
 
 Success is checked the same way as the mock: the answer must name the current value of every
-fact the task needs. Input tokens come from the API's usage report. Not exercised by the offline
-tests (no key in CI).
+fact the task needs. Input tokens come from the API's usage report. The offline tests
+drive it with a fake SDK (no key in CI).
 """
 from __future__ import annotations
 
@@ -28,12 +28,15 @@ class ClaudeAgent:
         import anthropic
 
         self.client = anthropic.Anthropic()
-        self.model = model or os.getenv("LLM_MODEL", "claude-sonnet-5-5")
+        self.model = model or os.getenv("LLM_MODEL", "claude-sonnet-5-6")
 
     def run(self, task: Task, context: list[Fact | Run], truth: dict[str, str]) -> Outcome:
         mem = "\n".join(f"<memory>{c.text}</memory>" for c in context) or "<memory>none</memory>"
-        resp = self.client.messages.create(model=self.model, max_tokens=300, system=SYSTEM,
+        # Thinking is always on for this model and counts toward max_tokens, so leave room for it.
+        resp = self.client.messages.create(model=self.model, max_tokens=4000, output_config={"effort": "low"}, system=SYSTEM,
                                            messages=[{"role": "user", "content": f"{mem}\n\nTask: {task.q}"}])
+        if resp.stop_reason in ("max_tokens", "refusal"):      # no usable answer: fail loudly, don't parse half a reply
+            raise RuntimeError(f"Claude stopped early: {resp.stop_reason}")
         answer = "".join(b.text for b in resp.content if b.type == "text").strip()
         ok = all(truth.get(k, "\0").lower() in answer.lower() for k in task.needs)
         return Outcome(ok, 1, resp.usage.input_tokens, context_tokens(context), answer)
