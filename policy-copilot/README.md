@@ -17,16 +17,16 @@ question + role ─► ACL filter ─► BM25 ┐
 
 ## Frameworks and technologies
 
-Versions are the ones locked in `uv.lock` (December 2026).
+Versions are the ones locked in `uv.lock` (January 2027).
 
 | Layer | Technology | Used for |
 |---|---|---|
 | Runtime and tooling | **Python 3.14** · **uv 0.14** (env, lockfile) · **ruff 0.17** (lint) | isolated, reproducible environment |
-| API | **FastAPI 0.168** + **Uvicorn 0.58** | `POST /ask` with role header |
+| API | **FastAPI 0.170** + **Uvicorn 0.58** | `POST /ask` with role header |
 | Typed contracts | **Pydantic 2.14** (`extra="forbid"`) | request/response validation |
-| Retrieval | **BM25** + **TF-IDF vectors (NumPy 2.5)** fused with **reciprocal rank fusion** | hybrid search over 7 policies |
+| Retrieval | **BM25** + **TF-IDF vectors (NumPy 2.6)** fused with **reciprocal rank fusion** | hybrid search over 7 policies |
 | Access control | metadata ACL filter **before** retrieval | role-aware answers (employee, manager, finance, hr) |
-| Model (optional) | **Anthropic SDK 2.25** (Claude) or **OpenAI SDK 3.76**; `MockLLM` offline | answer writing with citations |
+| Model (optional) | **Anthropic SDK 2.25** (Claude) or **OpenAI SDK 3.77**; `MockLLM` offline | answer writing with citations |
 | Config | **PyYAML 6** (`thresholds.yaml`) | release thresholds |
 | Evaluation | **pytest 9.2** + **HTTPX** test client, 18-case golden set | eval gate in CI |
 | CI | **GitHub Actions** + `astral-sh/setup-uv` | lint, tests, gate |

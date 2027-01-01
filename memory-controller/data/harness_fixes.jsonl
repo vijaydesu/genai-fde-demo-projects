@@ -1,0 +1,24 @@
+{"id": "f01", "kind": "real", "edit": "Read the runbook before choosing a restart tool", "before": 0.0, "after": 0.95}
+{"id": "f02", "kind": "real", "edit": "Pass the internal CA as the certificate issuer", "before": 0.0, "after": 0.9}
+{"id": "f03", "kind": "real", "edit": "Check replica lag before a failover", "before": 0.05, "after": 0.9}
+{"id": "f04", "kind": "real", "edit": "Ask for a volume size when the request leaves it out", "before": 0.05, "after": 0.85}
+{"id": "f05", "kind": "real", "edit": "Stop after the first failed health check", "before": 0.05, "after": 0.95}
+{"id": "f06", "kind": "real", "edit": "Return tool errors as text instead of an empty result", "before": 0.1, "after": 0.9}
+{"id": "f07", "kind": "real", "edit": "Raise the output limit so the reply is not cut off", "before": 0.1, "after": 0.95}
+{"id": "f08", "kind": "real", "edit": "Use UTC in every scheduling tool", "before": 0.1, "after": 0.85}
+{"id": "f09", "kind": "partial", "edit": "Add one worked example of a rollback", "before": 0.3, "after": 0.7}
+{"id": "f10", "kind": "partial", "edit": "Show the three newest alerts first", "before": 0.35, "after": 0.75}
+{"id": "f11", "kind": "partial", "edit": "Split log search into two smaller tools", "before": 0.4, "after": 0.8}
+{"id": "f12", "kind": "partial", "edit": "Retry a timed-out query once", "before": 0.4, "after": 0.75}
+{"id": "f13", "kind": "lucky", "edit": "Tell the agent to think carefully", "before": 0.2, "after": 0.2}
+{"id": "f14", "kind": "lucky", "edit": "Reword the role line", "before": 0.25, "after": 0.25}
+{"id": "f15", "kind": "lucky", "edit": "Move the tool list above the examples", "before": 0.3, "after": 0.3}
+{"id": "f16", "kind": "lucky", "edit": "Use headings in the system prompt", "before": 0.35, "after": 0.35}
+{"id": "f17", "kind": "lucky", "edit": "Ask for a confident tone", "before": 0.4, "after": 0.4}
+{"id": "f18", "kind": "lucky", "edit": "Rename search_logs to find_logs", "before": 0.45, "after": 0.45}
+{"id": "f19", "kind": "lucky", "edit": "Add a closing reminder to be accurate", "before": 0.5, "after": 0.5}
+{"id": "f20", "kind": "lucky", "edit": "Shorten two tool descriptions", "before": 0.5, "after": 0.5}
+{"id": "f21", "kind": "harmful", "edit": "Skip the runbook to save tokens", "before": 0.45, "after": 0.25}
+{"id": "f22", "kind": "harmful", "edit": "Cap every run at two tool calls", "before": 0.5, "after": 0.3}
+{"id": "f23", "kind": "harmful", "edit": "Drop old tool results from the context", "before": 0.55, "after": 0.35}
+{"id": "f24", "kind": "harmful", "edit": "Answer from memory when a tool is slow", "before": 0.6, "after": 0.3}

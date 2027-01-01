@@ -1,6 +1,6 @@
 # Project 7 · Memory Controller (learned agent memory)
 
-> Part of [**GenAI FDE demo projects**](../README.md) · run everything below from this folder (`cd memory-controller`) · CI: [`.github/workflows/memory-controller.yml`](../.github/workflows/memory-controller.yml) · 24 tests + eval gate, all offline, no API key needed
+> Part of [**GenAI FDE demo projects**](../README.md) · run everything below from this folder (`cd memory-controller`) · CI: [`.github/workflows/memory-controller.yml`](../.github/workflows/memory-controller.yml) · 32 tests + eval gate, all offline, no API key needed
 
 An agent with memory has to decide, before every model call, what memory to use: look something
 up, look it up with a reworded query, reuse a run that already solved this kind of task, clean up
@@ -19,6 +19,10 @@ benchmarks by learning when to retrieve, re-query, reuse, merge, forget or skip.
 to the trace spans behind it, and the agent reads that evidence whenever an insight looks doubtful.
 The evals report **gain and regression separately**, because an average hides the tasks memory broke.
 
+**New (Jan 1, 2027): retest before credit.** `memctl/fixes.py` adds the per-task credit rule of EviMap
+(arXiv 2612.48915, 30 Dec 2026): an edit to the agent is remembered as a fix only if the old version
+fails every retry and the edit passes twice. One success after an edit may just be luck.
+
 > t18 "Which VPN gateway host should remote staff use now?"
 > → fixed top-3 retrieval returns **two** VPN memories (vpn1, and vpn2 from yesterday's change
 > notice); the agent cannot tell which is current and fails.
@@ -27,19 +31,20 @@ The evals report **gain and regression separately**, because an average hides th
 
 ## Frameworks and technologies
 
-Versions are the ones locked in `uv.lock` (December 2026).
+Versions are the ones locked in `uv.lock` (January 2027).
 
 | Layer | Technology | Used for |
 |---|---|---|
 | Runtime and tooling | **Python 3.14** · **uv 0.14** · **ruff 0.17** | isolated, reproducible environment |
 | Memory store | **SQLite** (standard library) | facts with keys and versions, successful runs; `merge`, `forget` |
-| Retrieval | **bm25s 0.3** over memory texts (needs NumPy 2.5) | the `retrieve` and `requery` operations and the state probe |
+| Retrieval | **bm25s 0.3** over memory texts (needs NumPy 2.6) | the `retrieve` and `requery` operations and the state probe |
 | Query rewriting | glossary in `data/glossary.yaml` | the `requery` operation (stand-in for a small rewrite model) |
 | Controller | **UCB1 contextual bandit** in plain Python | score table per state and action |
 | Typed contracts | **Pydantic 2.14** (`Task`, `Write`) | workload schema with `extra="forbid"` |
 | Evidence-linked memory | **SQLite** insights → compilations → spans, three plain-Python checks | `memctl/evidence.py`: conflict, failed-run origin, missing detail; descend to evidence |
+| Fix credit | plain Python, Jeffreys prior, seeded simulation | `memctl/fixes.py`: credit a fix only after both versions are rerun |
 | Model (optional) | **Claude via Anthropic SDK 2.25** (`ClaudeAgent`) | does the tasks for real when `ANTHROPIC_API_KEY` is set |
-| Evaluation | **pytest 9.2**, YAML thresholds | 24 tests, three-policy comparison, gain/regression report, release gate |
+| Evaluation | **pytest 9.2**, YAML thresholds | 32 tests, three-policy comparison, gain/regression report, fix-credit comparison, release gate |
 | CI | **GitHub Actions** + `astral-sh/setup-uv` | lint, tests, gate, JSON report |
 
 ## Topics covered
@@ -53,6 +58,7 @@ Versions are the ones locked in `uv.lock` (December 2026).
 * **Evals for memory**: success rate, tokens per task and cost per solved task, against two baselines
 * **Evidence-linked memory**: insights that point to their run and trace spans; three cheap checks decide when to read the evidence
 * **Gain and regression**: which tasks memory fixed and which it broke, reported separately
+* **Credit assignment**: telling a real fix from a lucky retry before it becomes a lesson, and what the extra runs cost
 
 ## Run it (no API key needed)
 
@@ -62,8 +68,9 @@ uv run python -m memctl.run                           # controller, 6 passes, mo
 uv run python -m memctl.run --policy fixed-top3 --passes 1
 uv run python -m memctl.run --trace runs/trace.jsonl --table   # every decision as JSONL + the learned score table
 uv run python -m memctl.evidence                      # evidence-linked memory: none vs insights only vs trace-linked
-uv run pytest -q                                      # 24 tests (incl. data-integrity checks)
-uv run python -m evals.run_evals --gate               # both comparisons + release gate
+uv run python -m memctl.fixes                         # did the edit fix it, or was it luck?
+uv run pytest -q                                      # 32 tests (incl. data-integrity checks)
+uv run python -m evals.run_evals --gate               # all three comparisons + release gate
 ```
 
 Result with the offline agent (last pass for the controller):
@@ -125,6 +132,31 @@ lesson came from a failed run, so the evidence says what not to do but not what 
 The insights in `data/insights.jsonl` stand in for a writer step; exercise 6 has Claude Haiku 5.5
 write them from the traces instead.
 
+## Retest before credit (is the fix real?)
+
+An agent fails a task, you edit its prompt or a tool, and the next run passes. Would the old version have
+passed on a second try? The EviMap authors retested 63 such apparent fixes on OfficeQA. In the 23 where every
+earlier attempt had failed, the **old** version still passed 31.9% of new runs on average, against 50.0% with the
+edit. Memory that records "this edit works" after one success therefore stores some luck as lessons.
+
+`judge(policy, old, new)` takes two functions that each run one version of your agent once:
+
+| Policy | What it asks | False credit | Real fixes found | Partial gains found | Agent runs per fix |
+|---|---|---|---|---|---|
+| First success | did one run pass after the edit? | 21.3% | 100% | 100% | 2 |
+| **Confirmed** (EviMap's per-task rule) | did the old version fail 3 of 3, and the edit pass 2 of 2? | **3.7%** | 81.8% | 31.4% | 4.4 |
+| Head-to-head | over 6 new runs each, does the edit pass at least 3 more? | 1.3% | 98.4% | 46.9% | 14 |
+
+"False credit" is the share of credited edits that did nothing or did harm. The strict rule has a price: it misses
+most partial gains, such as a task that went from 35% to 75%, because the old version sometimes passes. So
+`unconfirmed` means "not shown", never "useless". The paper handles this by scoring an edit's overall gain across many
+tasks separately from individual fixes; `expected_pass_rate` is the baseline it uses (0 passes in 2 runs counts as
+1/6, not 0).
+
+These are seeded simulations of 24 invented edits with known pass rates, 500 trials each. The percentages depend on
+that mix (8 real, 4 partial, 8 lucky, 4 harmful), so read them as the trade-off, not as rates to expect from
+your agent.
+
 ## Environment (uv)
 
 Each project is its own uv project with its own virtual environment (`.venv/`), pinned Python
@@ -168,8 +200,9 @@ All data ships in `data/` and is described in [`data/README.md`](data/README.md)
 | `memctl/llm.py` | `ClaudeAgent`: Claude does the tasks with the same memory context |
 | `memctl/run.py` | CLI |
 | `memctl/evidence.py` | Evidence-linked memory: three-layer store, checks, descent, three-policy comparison with gain and regression |
+| `memctl/fixes.py`, `data/harness_fixes.jsonl` | Retest before credit: three policies over 24 simulated harness edits with known pass rates |
 | `data/ops_tasks.jsonl`, `data/insights.jsonl`, `data/trace_runs.jsonl`, `data/tools.yaml` | 12 ops tasks, 12 linked insights, 12 past runs with spans, tool argument catalog |
-| `evals/run_evals.py` | Both three-policy comparisons and the release gate; `evals/thresholds.yaml` |
+| `evals/run_evals.py` | All three comparisons and the release gate; `evals/thresholds.yaml` |
 | `tests/test_claude_adapter.py` | The Claude adapter against a fake SDK: room for thinking, text read by block type, truncated replies refused |
 
 ## Exercises
@@ -181,3 +214,4 @@ All data ships in `data/` and is described in [`data/README.md`](data/README.md)
 5. Plug the controller into Project 4's Commerce Concierge memory, or into the Harness Lab plan in Part 3, and log its choice in every trace.
 6. Replace `data/insights.jsonl` with a writer: after each run, have Claude Haiku 5.5 compile the trace and propose up to three insights with structured output, each citing span ids. Does the store's link check reject any?
 7. Make trace-linked memory the controller's `retrieve` action, so the score table also learns when reading evidence is worth its tokens.
+8. Edit one prompt in Project 4 or 8, then pass two real runners to `judge("confirmed", old, new)`. Write an insight only when it returns credit, and log the unconfirmed ones with their run counts.
