@@ -25,7 +25,7 @@ inventory / price events ─► watcher loop ─► verify on fresh state ─►
 
 ## Frameworks and technologies
 
-Versions are the ones locked in `uv.lock` (December 2026).
+Versions are the ones locked in `uv.lock` (January 2027).
 
 | Layer | Technology | Used for |
 |---|---|---|

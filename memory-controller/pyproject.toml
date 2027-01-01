@@ -1,12 +1,12 @@
 [project]
 name = "memory-controller"
-version = "1.1.1"
-description = "Adaptive memory controller for agents (UCB score table: skip, retrieve, re-query, reuse, merge) plus evidence-linked memory with gain and regression evals"
+version = "1.2.0"
+description = "Adaptive memory controller for agents (UCB score table: skip, retrieve, re-query, reuse, merge) plus evidence-linked memory with gain and regression evals, and retests before a fix is credited"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "bm25s>=0.3",
-    "numpy>=2.5",
+    "numpy>=2.6",
     "pydantic>=2.14",
     "pyyaml>=6.0.5",
 ]

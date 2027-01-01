@@ -8,6 +8,7 @@
 | `ops_tasks.jsonl` | 12 ops tasks for the evidence-linked memory comparison, each with the agent's no-memory default action and the solving action | `memctl/evidence.py` |
 | `trace_runs.jsonl` | 12 past runs: a one-line compilation, passed or failed, and the raw spans (tool, args, result) | the evidence store |
 | `insights.jsonl` | 12 one-line insights, each linked to a run and to span ids of that run | the evidence store |
+| `harness_fixes.jsonl` | 24 invented edits to an agent, each with its true pass rate before and after: 8 real fixes, 4 partial gains, 8 that change nothing, 4 that do harm | `memctl/fixes.py` |
 | `tools.yaml` | 12 ops tools and the arguments each needs | the missing-detail check |
 
 Task kinds and why each is there:

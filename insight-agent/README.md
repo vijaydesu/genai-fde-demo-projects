@@ -15,14 +15,14 @@ baseline runs on the same questions so you can see exactly where agentic RAG ear
 
 ## Frameworks and technologies
 
-Versions are the ones locked in `uv.lock` (December 2026).
+Versions are the ones locked in `uv.lock` (January 2027).
 
 | Layer | Technology | Used for |
 |---|---|---|
 | Runtime and tooling | **Python 3.14** · **uv 0.14** · **ruff 0.17** | isolated, reproducible environment |
 | Agent orchestration | **LangGraph 1.3** (`StateGraph`, conditional edges, loop, recursion limit) | plan → decide → act → grade loop, answer → verify |
 | Tool protocol | **MCP Python SDK 2.4** (`MCPServer`, `Client`, stdio transport) | knowledge server with 5 tools, usable from any MCP client |
-| Document retrieval | **BM25 + TF-IDF vectors (NumPy 2.5)** fused with **reciprocal rank fusion** | hybrid search over incident reports, architecture docs, runbooks |
+| Document retrieval | **BM25 + TF-IDF vectors (NumPy 2.6)** fused with **reciprocal rank fusion** | hybrid search over incident reports, architecture docs, runbooks |
 | Graph retrieval | **GraphRAG-lite**: entity/relation graph (JSON) + breadth-first traversal | "who depends on this service", transitively |
 | Structured retrieval | **SQLite**, read-only URI mode + `set_authorizer` | text-to-SQL over customers, with writes and other tables refused |
 | Typed contracts | **Pydantic 2.14** (`Plan`, `ToolCall`) | planner and tool-choice outputs validated before use |

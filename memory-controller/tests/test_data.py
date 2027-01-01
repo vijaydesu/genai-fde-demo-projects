@@ -67,6 +67,18 @@ def test_fixed_top3_fails_exactly_the_paraphrase_and_conflict_tasks():
     assert run(FixedTopK(), 1)[0].failed == ["t07", "t13", "t18", "t23", "t25"]
 
 
+def test_harness_fix_cases_match_their_kind():
+    from memctl.fixes import load_cases
+
+    cases = load_cases()
+    assert len({c.id for c in cases}) == 24
+    assert {k: sum(c.kind == k for c in cases) for k in ("real", "partial", "lucky", "harmful")} == {"real": 8, "partial": 4, "lucky": 8, "harmful": 4}
+    for c in cases:
+        ok = {"real": c.before <= 0.1 and c.after >= 0.8, "partial": c.before >= 0.3 and c.helps,
+              "lucky": c.before == c.after, "harmful": c.after < c.before}[c.kind]
+        assert ok, c.id
+
+
 def test_evidence_data_links_and_cases():
     from memctl.evidence import EvidenceStore, load_insights, load_ops_tasks, load_runs, tool_args
 

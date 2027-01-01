@@ -15,13 +15,13 @@ dependencies = [
 # Real models. Install with: uv sync --extra llm   (then set ANTHROPIC_API_KEY)
 llm = [
     "anthropic>=2.25",
-    "openai>=3.76",
+    "openai>=3.77",
 ]
 
 [dependency-groups]
 dev = [
     "pytest>=9.2",
-    "anyio>=4.16",
+    "anyio>=4.17",
     "ruff>=0.17",
 ]
 

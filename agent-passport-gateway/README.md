@@ -22,12 +22,12 @@ the session in view.
 
 ## Frameworks and technologies
 
-Versions are the ones locked in `uv.lock` (December 2026).
+Versions are the ones locked in `uv.lock` (January 2027).
 
 | Layer | Technology | Used for |
 |---|---|---|
 | Runtime and tooling | **Python 3.14** · **uv 0.14** · **ruff 0.17** | isolated, reproducible environment |
-| API | **FastAPI 0.168** + **Uvicorn 0.58** | `POST /v1/passports`, `POST /v1/call`, so a harness only changes its base URL |
+| API | **FastAPI 0.170** + **Uvicorn 0.58** | `POST /v1/passports`, `POST /v1/call`, so a harness only changes its base URL |
 | Identity | **PyJWT 2.15** (HS256, short expiry) | one signed passport per agent run: agent, run id, tools, expiry |
 | Typed contracts | **Pydantic 2.14** (`CallRequest`, `extra="forbid"`) | request validation |
 | Guardrail | `CueGuard` (offline decision-model stand-in) or **Claude Haiku 5.5 via Anthropic SDK 2.25** (`ClaudeGuard`) | attack score per message and per session |

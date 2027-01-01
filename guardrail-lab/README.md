@@ -27,7 +27,7 @@ from the same assumption: the model will be fooled, so the controls must live in
 
 ## Frameworks and technologies
 
-Versions are the ones locked in `uv.lock` (December 2026).
+Versions are the ones locked in `uv.lock` (January 2027).
 
 | Layer | Technology | Used for |
 |---|---|---|

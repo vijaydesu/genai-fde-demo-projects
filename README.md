@@ -11,10 +11,10 @@ the LLM, so every test, eval and release gate is repeatable in CI. Set `ANTHROPI
 | | |
 |---|---|
 | Projects | 9, each its own [uv](https://docs.astral.sh/uv/) project with its own `.venv` and `uv.lock` |
-| Tests | **185** automated tests, all passing |
+| Tests | **193** automated tests, all passing |
 | Release gates | 9, one per project, each run in CI |
 | Toolchain | Python 3.14 · uv 0.14 · ruff 0.17 · pytest 9.2 (pyright 1.1 in Guardrail Lab) |
-| Last verified | December 25, 2026: relocked with `uv lock --upgrade` under uv 0.14.0 (Anthropic SDK 2.22 → 2.25, OpenAI SDK 3.73 → 3.76.1, MCP Python SDK 2.3.0 → 2.4.1, LangGraph 1.3.4 → 1.3.6, FastAPI 0.168.3 → 0.168.4); all 185 tests and nine gates pass on Python 3.14.11 (pyright 0 errors in Guardrail Lab). The Claude adapters now default to Claude Sonnet 5.6 and Opus 5.6 and leave room for always-on thinking; Agent Passport Gateway gained action oversight |
+| Last verified | January 1, 2027: relocked with `uv lock --upgrade` under uv 0.14.0 (FastAPI 0.168.4 → 0.170.9, NumPy 2.5.5 → 2.6.0, OpenAI SDK 3.76.1 → 3.77.0, bm25s 0.3.17 → 0.3.18; Anthropic SDK 2.25, MCP Python SDK 2.4.1 and LangGraph 1.3.6 unchanged); all 193 tests and nine gates pass on Python 3.14.11 (pyright 0 errors in Guardrail Lab), and the tests also pass on Python 3.15.3. Memory Controller gained retest before credit |
 
 ## The projects
 
@@ -26,7 +26,7 @@ the LLM, so every test, eval and release gate is repeatable in CI. Set `ANTHROPI
 | 4 | [Commerce Concierge](commerce-concierge/) | A multi-agent shopping assistant: search, cart, orders, returns, restock alerts | Supervisor routing with typed decisions, decision cascades with calibration, signed agent-to-agent messages, guarded memory, event loops | 23 | 15 multi-turn cases: routing 1.0, task success 1.0, policy violations 0; cascade 0.958 accuracy at 55% of the large-model cost |
 | 5 | [Insight Agent](insight-agent/) | Answers operational questions by choosing between documents, a dependency graph and read-only SQL | Agentic RAG, GraphRAG-lite, safe text-to-SQL, MCP tools, LangGraph | 18 | 12 questions: agent 100% vs naive RAG 33%, all answers grounded |
 | 6 | [Long-Doc Bake-off](long-doc-bakeoff/) | Compares four ways to find answers in one long report | BM25 baseline, chunk-and-embed, hybrid + rerank, an embedding-free navigator agent over MCP, McNemar test | 18 | 20 questions: navigator 100%, BM25 65%, chunk-and-embed 45% |
-| 7 | [Memory Controller](memory-controller/) | Learns when an agent should skip, retrieve, re-query, reuse or merge memory, and checks doubtful lessons against their evidence | Contextual bandit (UCB), reward design, evidence-linked memory, gain vs regression | 24 | Controller 100% vs fixed top-3 84%; trace-linked memory 92% with 0 regressions |
+| 7 | [Memory Controller](memory-controller/) | Learns when an agent should skip, retrieve, re-query, reuse or merge memory, checks doubtful lessons against their evidence and retests a fix before crediting it | Contextual bandit (UCB), reward design, evidence-linked memory, gain vs regression, fix credit | 32 | Controller 100% vs fixed top-3 84%; trace-linked memory 92% with 0 regressions; false credit for fixes 21% → 4% after retesting (simulated) |
 | 8 | [Plan–Execute Router](plan-execute-router/) | A strong model plans, a cheap model executes, work is handed back when it gets hard | Typed plans, hand-back rules, approval tiers, OpenTelemetry traces, cost per solved task | 18 | 11/12 solved at 64% of the strong model's cost per solved task |
 | 9 | [Agent Passport Gateway](agent-passport-gateway/) | One gateway gives each agent run an identity, a budget and session-aware guardrails, and checks what each action will do before it runs | Signed short-lived tokens, spend ledgers, redaction, a multi-turn attack guard, policy as code, action oversight, audit log, FastAPI | 37 | 20/20 attacks blocked (6/6 multi-turn) vs 14/20 for a per-message guard; 0 false blocks. Oversight stops 12/12 harmful action runs (policy file alone 0/12), interrupts 1/12 normal |
 
@@ -82,6 +82,7 @@ for p in */; do (cd "$p" && uv sync -q && uv run ruff check . && uv run pytest -
 | Multi-agent routing and typed decisions | 4, 8 |
 | Decision cascades and confidence calibration (ECE, Brier) | 4 |
 | Agent memory: learned control and evidence links | 4, 7 |
+| Retesting a fix before crediting it | 7 |
 | Security: OWASP LLM and Agentic Top 10, red teaming | 3, 9 |
 | Lethal-trifecta design audit | 3 |
 | Evals as release gates; judges calibrated against human labels | all; 3 |
@@ -115,8 +116,8 @@ Lab also type-checks with pyright against the real Anthropic SDK.
 ## Verification and limits
 
 - Every project was rebuilt from scratch in a clean folder and passed `uv lock --upgrade`,
-  `uv sync`, ruff, pytest and its gate on December 13, 2026, and again after the December 18
-  and December 25 relocks under uv 0.14.0.
+  `uv sync`, ruff, pytest and its gate on December 13, 2026, and again after the December 18,
+  December 25 and January 1 relocks under uv 0.14.0.
 - **No real model was called while testing.** Results above come from the offline stand-in
   models, which are built so that the comparisons are meaningful, not to estimate real accuracy.
   Run the gates with your own API key before quoting a number.

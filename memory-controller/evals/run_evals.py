@@ -5,7 +5,8 @@
     uv run python -m evals.run_evals --json reports/memory.json
 
 Also runs the evidence-linked memory comparison (no memory, insights only, trace-linked) on the
-12 ops tasks and gates on its regression rate.
+12 ops tasks and gates on its regression rate, and the fix-credit comparison (first success, confirmed,
+head-to-head), which gates on how often an edit that did nothing would be remembered as a fix.
 """
 from __future__ import annotations
 
@@ -16,7 +17,7 @@ from pathlib import Path
 
 import yaml
 
-from memctl import evidence
+from memctl import evidence, fixes
 from memctl.controller import FixedTopK, NoMemory, UCBController
 from memctl.runner import run
 
@@ -30,7 +31,7 @@ def evaluate() -> dict:
     final = {name: rs[-1].summary() for name, rs in passes.items()}
     return {"thresholds": t, "final": final, "controller_passes": [r.summary() for r in passes["controller"]],
             "learned": {s: ctl.best(s) for s in sorted(ctl.table)}, "table": json.loads(ctl.dump()),
-            "evidence": evidence.evaluate()}
+            "evidence": evidence.evaluate(), "fixes": fixes.evaluate()}
 
 
 def gate(res: dict) -> list[str]:
@@ -49,6 +50,10 @@ def gate(res: dict) -> list[str]:
     if et["regression_below_insights_only"] and tl["regression"] >= io["regression"]: fails.append("evidence.regression_below_insights_only")
     if et["not_worse_than_no_memory"] and tl["success_rate"] < nm["success_rate"]: fails.append("evidence.not_worse_than_no_memory")
     if et["used_insights_linked"] and not tl["used_insights_linked"]: fails.append("evidence.used_insights_linked")
+    f, ft = res["fixes"]["policies"], t["fixes"]
+    if f["confirmed"]["false_credit"] > ft["confirmed_false_credit_max"]: fails.append("fixes.confirmed_false_credit_max")
+    if f["confirmed"]["real_found"] < ft["confirmed_real_found_min"]: fails.append("fixes.confirmed_real_found_min")
+    if f["confirmed"]["runs_per_fix"] > ft["confirmed_runs_per_fix_max"]: fails.append("fixes.confirmed_runs_per_fix_max")
     return fails
 
 
@@ -68,6 +73,8 @@ def main() -> int:
     print("\nlearned:", ", ".join(f"{s} -> {a}" for s, a in res["learned"].items()))
     print("\nEvidence-linked memory, 12 ops tasks (gain and regression are against no memory)")
     evidence.print_report(res["evidence"])
+    print("\nRetest before credit, 24 harness edits (an apparent fix: one failure, then one pass after the edit)")
+    fixes.print_report(res["fixes"])
     if a.json:
         a.json.parent.mkdir(parents=True, exist_ok=True)
         a.json.write_text(json.dumps(res, indent=2))

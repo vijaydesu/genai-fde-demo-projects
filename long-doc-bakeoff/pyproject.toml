@@ -7,7 +7,7 @@ requires-python = ">=3.12"
 dependencies = [
     "mcp>=2.4",
     "bm25s>=0.3",
-    "numpy>=2.5",
+    "numpy>=2.6",
     "pydantic>=2.14",
     "pyyaml>=6.0.5",
 ]

@@ -16,3 +16,7 @@ evidence:                              # evidence-linked memory (memctl/evidence
   regression_below_insights_only: true
   not_worse_than_no_memory: true
   used_insights_linked: true           # every insight that shaped an action links to a real trace span
+fixes:                                 # retest before credit (memctl/fixes.py), 24 simulated harness edits
+  confirmed_false_credit_max: 0.08     # share of credited edits that did nothing or did harm
+  confirmed_real_found_min: 0.75
+  confirmed_runs_per_fix_max: 5

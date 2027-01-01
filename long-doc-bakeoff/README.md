@@ -20,14 +20,14 @@ plain BM25 both beat chunk-and-embed by a wide margin.
 
 ## Frameworks and technologies
 
-Versions are the ones locked in `uv.lock` (December 2026).
+Versions are the ones locked in `uv.lock` (January 2027).
 
 | Layer | Technology | Used for |
 |---|---|---|
 | Runtime and tooling | **Python 3.14** · **uv 0.14** · **ruff 0.17** | isolated, reproducible environment |
 | Tool protocol | **MCP Python SDK 2.4** (`MCPServer`, `Client`, stdio transport) | document server with `outline`, `search`, `read_lines` |
 | Keyword search | **bm25s 0.3** | BM25 baseline over pages, and the keyword half of hybrid search |
-| Vectors | **TF-IDF over words and word pairs (NumPy 2.5)**, cosine | chunk-and-embed baseline; swap in a real embedding model |
+| Vectors | **TF-IDF over words and word pairs (NumPy 2.6)**, cosine | chunk-and-embed baseline; swap in a real embedding model |
 | Hybrid | **reciprocal rank fusion** + term-coverage rerank | hybrid baseline over the same chunks |
 | Typed contracts | **Pydantic 2.14** (`Answer`) | one answer shape for every system |
 | Model (optional) | **Claude via Anthropic SDK 2.25** (`ClaudeNavigator`, tool use) | Claude drives the same three MCP tools when `ANTHROPIC_API_KEY` is set |

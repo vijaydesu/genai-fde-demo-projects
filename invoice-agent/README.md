@@ -24,7 +24,7 @@ fetch ─► duplicate? ─► reject        no PO? ─► escalate (ticket)
 
 ## Frameworks and technologies
 
-Versions are the ones locked in `uv.lock` (December 2026).
+Versions are the ones locked in `uv.lock` (January 2027).
 
 | Layer | Technology | Used for |
 |---|---|---|
@@ -33,8 +33,8 @@ Versions are the ones locked in `uv.lock` (December 2026).
 | Durable state | **langgraph-checkpoint-sqlite 3.2** (`AsyncSqliteSaver`) | paused approvals survive restarts |
 | Tool protocol | **MCP Python SDK 2.4** (`MCPServer`, stdio client) | fake ERP exposed as an MCP server |
 | Harness | `harness.yaml` allowlist, budgets, autonomy levels, audit log | blocks tools not on the list |
-| Model (optional) | **Anthropic SDK 2.25** / **OpenAI SDK 3.76**; deterministic mock offline | proposes resolutions; verifier loop checks them |
-| Evaluation | **pytest 9.2** + **AnyIO 4.16** | async graph and MCP tests |
+| Model (optional) | **Anthropic SDK 2.25** / **OpenAI SDK 3.77**; deterministic mock offline | proposes resolutions; verifier loop checks them |
+| Evaluation | **pytest 9.2** + **AnyIO 4.17** | async graph and MCP tests |
 | CI | **GitHub Actions** + `astral-sh/setup-uv` | lint, tests, CLI end-to-end |
 
 ## Run it (no API key needed)
